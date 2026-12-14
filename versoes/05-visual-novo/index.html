@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR" data-avante-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Avante</title>
+<link rel="icon" type="image/svg+xml" href="/assets/brand/avante-v3-mark.svg">
+<link rel="stylesheet" href="/assets/design-tokens.css">
+<link rel="stylesheet" href="/assets/paleta-avante.css">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/notifications.css">
+<link rel="stylesheet" href="/assets/workspace.css">
+<link rel="stylesheet" href="/assets/commerce.css">
+<link rel="stylesheet" href="/assets/interaction.css">
+<link rel="stylesheet" href="/assets/guided-tour.css">
+<link rel="stylesheet" href="/assets/finance-workspace.css">
+<link rel="stylesheet" href="/assets/financial-experience.css">
+<link rel="stylesheet" href="/assets/continuity.css">
+<link rel="stylesheet" href="/assets/banking.css">
+<link rel="stylesheet" href="/assets/avante.css">
+<link rel="stylesheet" href="/assets/refinement.css">
+<link rel="stylesheet" href="/assets/account-cards-059.css">
+<link rel="stylesheet" href="/assets/reports-059.css">
+<link rel="stylesheet" href="/assets/investments-059.css">
+<link rel="stylesheet" href="/assets/operations-061.css">
+<link rel="stylesheet" href="/assets/workspace-062.css">
+<link rel="stylesheet" href="/assets/catalog-table.css">
+<link rel="stylesheet" href="/assets/operations-065.css">
+<link rel="stylesheet" href="/assets/operations-068.css">
+<link rel="stylesheet" href="/assets/fixed-assets-090.css">
+<link rel="stylesheet" href="/assets/operations-090.css">
+<link rel="stylesheet" href="/assets/settings-market.css">
+<link id="aerp-design" rel="stylesheet" href="/assets/design-avante.css">
+<link rel="stylesheet" href="/assets/design-material.css">
+<link rel="stylesheet" href="/assets/design-v3.css">
+<link rel="stylesheet" href="/assets/workflows.css">
+<link rel="stylesheet" href="/assets/people-reports-090.css">
+<link rel="stylesheet" href="/assets/catalog-review.css">
+<link rel="stylesheet" href="/assets/operations-experience-104.css">
+<link rel="stylesheet" href="/assets/team-navigation-105.css">
+<link rel="stylesheet" href="/assets/shared-cash-experience-106.css">
+<link rel="stylesheet" href="/assets/control-room-108.css">
+<!-- Suas mudanças de design ficam neste arquivo: ele é carregado por último. -->
+<link rel="stylesheet" href="/assets/meu-design.css">
+<link rel="stylesheet" href="/assets/novo-visual.css">
+<link rel="stylesheet" href="/assets/simbolos-avante.css">
+<script>try {
+            document.documentElement.dataset.avanteTheme = localStorage.getItem('avante-theme') === 'dark' ? 'dark' : 'light';
+        } catch (_) {}</script>
+</head>
+<body>
+<div id="aerp-app" aria-live="polite"></div>
+<noscript>Ative o JavaScript para usar o Avante.</noscript>
+<script>
+/* Cópia de teste: o "hoje" fica parado no dia da captura, para os dados continuarem fazendo sentido. */
+(()=>{const R=Date,dia=R.UTC(2026,11,12,23,45),ini=R.now(),agora=()=>dia+(R.now()-ini)%9e5;
+window.Date=class extends R{constructor(...a){a.length?super(...a):super(agora());}static now(){return agora();}};})();
+window.AERP={"root":"__ORIGEM__/api/","assets":"__ORIGEM__/assets/","version":"0.119.0","reportCatalog":{"sales_customers":["sales","Vendas por cliente",["sales","customers"],["order_read","order_all","contact_read"],false],"sales_items_operator":["sales","Produtos vendidos por vendedor",["sales","catalog"],["order_read","order_all","product_read"],false],"sales_daily":["sales","Diário de saídas de vendas",["sales"],["order_read","order_all"],false],"sales_quotes":["sales","Orçamentos por período",["sales"],["quote_read"],false],"purchase_orders_period":["buying","Pedidos de compra por período",["purchases"],["purchase_manage"],false],"purchase_daily":["buying","Diário de entradas de compras",["purchases"],["purchase_manage"],false],"purchase_center_entries":["buying","Entradas de compras por centro de custo",["purchases","finance"],["purchase_manage","finance_read"],false],"purchase_center_items":["buying","Itens comprados por centro de custo",["purchases","catalog","finance"],["purchase_manage","product_read","product_cost_read","finance_read"],false],"purchase_vendor_ranking":["buying","Ranking de fornecedores por compras",["purchases","vendors"],["purchase_manage","vendor_read"],false],"purchase_sales_comparison":["buying","Comparativo de compras e vendas por categoria",["purchases","sales","catalog"],["purchase_manage","order_read","order_all","product_read","product_cost_read"],false],"purchase_inventory_comparison":["buying","Comparativo de compras e estoque",["purchases","inventory"],["purchase_manage","product_read","product_cost_read"],false],"inventory_losses":["inventory","Perdas de estoque por período",["inventory","catalog"],["product_read","stock_manage","product_cost_read"],false],"inventory_groups":["inventory","Posição física por categoria",["inventory"],["product_read"],true],"inventory_vendors":["inventory","Posição física por fornecedor",["inventory","vendors"],["product_read","vendor_read"],true],"inventory_reorder_groups":["inventory","Alerta de estoque por categoria",["inventory"],["product_read"],true],"inventory_reorder_vendors":["inventory","Alerta de estoque por fornecedor",["inventory","vendors"],["product_read","vendor_read"],true],"inventory_no_turnover":["inventory","Produtos sem giro",["inventory","sales"],["product_read","order_read","order_all"],false],"inventory_product_statement":["inventory","Extrato de produtos",["inventory"],["product_read"],false],"inventory_value_abc":["inventory","Curva ABC do estoque",["inventory"],["product_read","product_cost_read"],true],"registry_customers":["registry","Cadastro de clientes",["customers"],["contact_read"],true],"registry_vendors":["registry","Cadastro de fornecedores",["vendors"],["vendor_read"],true],"registry_carriers":["registry","Cadastro de transportadoras",["vendors"],["vendor_read"],true],"registry_employees":["registry","Cadastro de funcionários",["finance"],["finance_read","payroll_read"],true],"registry_fixed_assets":["registry","Posição dos imobilizados",["finance"],["finance_read"],true],"registry_vehicles":["registry","Cadastro de veículos",["finance"],["finance_read"],true],"registry_products":["registry","Cadastro de produtos",["catalog"],["product_read"],true],"registry_services":["registry","Cadastro de serviços",["catalog"],["product_read"],true],"registry_cost_centers":["registry","Cadastro de centros de custo",["finance"],["finance_read"],true],"fiscal_catalog_taxes":["fiscal","Itens com classificação tributária",["catalog"],["product_read","company_settings"],true],"finance_receivables_customer":["finance","Contas em aberto por cliente",["customers"],["contact_read"],false],"finance_customer_statement":["finance","Extrato de títulos por cliente",["customers"],["contact_read"],false],"finance_sales_receipts":["finance","Recebimentos de vendas",["sales"],["order_read","order_all"],false],"finance_title_history":["finance","Histórico de títulos e baixas",[],[],false],"finance_boletos":["finance","Boletos registrados",[],[],false],"finance_receivables_due":["finance","Contas a receber por vencimento",[],[],false],"finance_daily_billings":["finance","Diário de emissão de títulos a receber",[],[],false],"finance_settlements_daily":["finance","Diário de recebimentos e pagamentos",[],[],false],"finance_crossyear_settlements":["finance","Títulos emitidos e baixados em anos diferentes",[],[],false],"finance_electronic_payments":["finance","Pagamentos eletrônicos registrados",[],[],false],"finance_receipts_period":["finance","Recibos avulsos por período",[],[],false]},"nonce":"lab","dashboard":"__ORIGEM__/dashboard","logout":"__ORIGEM__/dashboard","userName":"Responsável","company":{"id":9,"name":"Sua Empresa","currency":"BRL","plan":"starter"},"companies":[{"id":9,"name":"Sua Empresa","appearance":{"icon":"auto","color":"auto"}}],"permissions":["contracts_read","contracts_manage","payroll_read","payroll_manage","product_cost_read","product_profit_read","counter_send","counter_receive","sale_manual","order_attach","quote_read","quote_manage","product_read","product_manage","contact_read","contact_manage","vendor_read","vendor_manage","stock_manage","stock_count","stock_approve","cash_read","cash_totals_read","cash_manage","sale_create","sale_discount","order_read","sale_refund","report_read","expense_manage","purchase_manage","audit_read","team_manage","company_settings","order_all","cash_all","finance_read","finance_manage"],"features":["catalog","customers","inventory","pos","sales","reports","finance","vendors"],"error":null,"view":"__VIEW__","onboardingCompany":null,"chooseCompany":false,"pdvEnabled":true,"assistantReports":false,"assistantChat":true,"assistantIndicators":false,"countries":{"AF":[33,65],"AL":[41,20],"DZ":[28,3],"AD":[42.5,1.5],"AO":[-12.5,18.5],"AG":[17.05,-61.8],"AR":[-34,-64],"AM":[40,45],"AU":[-25,134],"AT":[47.3,13.3],"AZ":[40.5,47.5],"BS":[24,-76],"BH":[26,50.5],"BD":[24,90],"BB":[13.2,-59.5],"BY":[53,28],"BE":[50.8,4],"BZ":[17.3,-88.8],"BJ":[9.5,2.3],"BT":[27.5,90.5],"BO":[-17,-65],"BA":[44,18],"BW":[-22,24],"BR":[-10,-55],"BN":[4.5,114.7],"BG":[43,25],"BF":[13,-2],"BI":[-3.5,30],"KH":[13,105],"CM":[6,12.5],"CA":[60,-96],"CV":[16,-24],"CF":[7,21],"TD":[15,19],"CL":[-30,-71],"CN":[35,105],"CO":[4,-72],"KM":[-12.2,44.3],"CG":[-1,15],"CD":[-3,23],"CR":[10,-84],"CI":[8,-5.5],"HR":[45.2,15.5],"CU":[22,-80],"CY":[35,33],"CZ":[49.8,15.5],"DK":[56,10],"DJ":[11.5,43],"DM":[15.4,-61.4],"DO":[19,-70.7],"EC":[-2,-77.5],"EG":[27,30],"SV":[13.8,-88.9],"GQ":[2,10],"ER":[15,39],"EE":[59,26],"ET":[8,38],"FJ":[-18,175],"FI":[64,26],"FR":[46,2],"GA":[-1,11.8],"GM":[13.5,-15.5],"GE":[42,43.5],"DE":[51,9],"GH":[8,-2],"GR":[39,22],"GD":[12.1,-61.7],"GT":[15.5,-90.3],"GN":[11,-10],"GW":[12,-15],"GY":[5,-59],"HT":[19,-72.4],"HN":[15,-86.5],"HU":[47,20],"IS":[65,-18],"IN":[20,77],"ID":[-5,120],"IR":[32,53],"IQ":[33,44],"IE":[53,-8],"IL":[31.5,34.8],"IT":[42.8,12.8],"JM":[18.3,-77.3],"JP":[36,138],"JO":[31,36],"KZ":[48,68],"KE":[1,38],"KI":[1.4,173],"KP":[40,127],"KR":[37,127.5],"KW":[29.5,47.8],"KG":[41,75],"LA":[18,105],"LV":[57,25],"LB":[33.8,35.8],"LS":[-29.5,28.5],"LR":[6.5,-9.5],"LY":[25,17],"LI":[47.2,9.5],"LT":[56,24],"LU":[49.8,6.2],"MK":[41.5,22],"MG":[-20,47],"MW":[-13.5,34],"MY":[2.5,112.5],"MV":[3.2,73],"ML":[17,-4],"MT":[35.9,14.4],"MH":[9,168],"MR":[20,-12],"MU":[-20.3,57.6],"MX":[23,-102],"FM":[6.9,158.2],"MD":[47,29],"MC":[43.7,7.4],"MN":[46,105],"ME":[42.5,19.3],"MA":[32,-5],"MZ":[-18.3,35],"MM":[22,98],"NA":[-22,17],"NR":[-0.5,166.9],"NP":[28,84],"NL":[52.5,5.8],"NZ":[-42,174],"NI":[13,-85],"NE":[16,8],"NG":[10,8],"NO":[62,10],"OM":[21,57],"PK":[30,70],"PW":[7.5,134.6],"PA":[9,-80],"PG":[-6,147],"PY":[-23,-58],"PE":[-10,-76],"PH":[13,122],"PL":[52,20],"PT":[39.5,-8],"QA":[25.5,51.3],"RO":[46,25],"RU":[60,100],"RW":[-2,30],"KN":[17.3,-62.7],"LC":[13.9,-61],"VC":[13.3,-61.2],"WS":[-13.8,-172],"SM":[43.9,12.4],"ST":[1,7],"SA":[25,45],"SN":[14,-14],"RS":[44,21],"SC":[-4.7,55.5],"SL":[8.5,-11.8],"SG":[1.4,103.8],"SK":[48.7,19.5],"SI":[46.1,15],"SB":[-8,159],"SO":[10,49],"ZA":[-29,24],"ES":[40,-4],"LK":[7,81],"SD":[16,30],"SR":[4,-56],"SZ":[-26.5,31.5],"SE":[62,15],"CH":[47,8],"SY":[35,38],"TW":[23.5,121],"TJ":[39,71],"TZ":[-6,35],"TH":[15,100],"TL":[-8.8,126],"TG":[8,1.2],"TO":[-20,-175],"TT":[11,-61],"TN":[34,9],"TR":[39,35.2],"TM":[40,60],"TV":[-8,178],"UG":[1,32],"UA":[49,32],"AE":[24,54],"GB":[54,-2],"US":[38,-97],"UY":[-33,-56],"UZ":[41,64],"VU":[-16,167],"VE":[8,-66],"VN":[16,108],"YE":[15,48],"ZM":[-15,30],"ZW":[-20,30]},"currentAccountName":"Responsável"};
+</script>
+__PDV_SCRIPTS__
+<script src="/assets/dashboard.js" defer></script>
+<script src="/assets/screen-options.js" defer></script>
+<script src="/assets/quick-create.js" defer></script>
+<script src="/assets/pdf-upload.js" defer></script>
+<script src="/assets/commerce.js" defer></script>
+<script src="/assets/recipe-flow.js" defer></script>
+<script src="/assets/production-network.js" defer></script>
+<script src="/assets/product-editor.js" defer></script>
+<script src="/assets/autosave.js" defer></script>
+<script src="/assets/recipes.js" defer></script>
+<script src="/assets/team.js" defer></script>
+<script src="/assets/finance-charts.js" defer></script>
+<script src="/assets/banking.js" defer></script>
+<script src="/assets/instruments.js" defer></script>
+<script src="/assets/finance.js" defer></script>
+<script src="/assets/workspace-transition.js" defer></script>
+<script src="/assets/label-printing.js" defer></script>
+<script src="/assets/catalog.js" defer></script>
+<script src="/assets/reports.js" defer></script>
+<script src="/assets/operations.js" defer></script>
+<script src="/assets/fiscal-api.js" defer></script>
+<script src="/assets/settings.js" defer></script>
+<script src="/assets/onboarding.js" defer></script>
+<script src="/assets/catalog-review.js" defer></script>
+<script src="/assets/keyboard.js" defer></script>
+<script src="/assets/printing.js" defer></script>
+<script src="/assets/account.js" defer></script>
+<script src="/assets/sales.js" defer></script>
+<script src="/assets/motion.js" defer></script>
+<script src="/assets/guided-tour.js" defer></script>
+<script src="/assets/assistant.js" defer></script>
+<script src="/assets/notifications.js" defer></script>
+<script src="/assets/workflows.js" defer></script>
+<script src="/assets/my-account.js" defer></script>
+<script src="/assets/investments.js" defer></script>
+<script src="/assets/fixed-assets.js" defer></script>
+<script src="/assets/financial-registers.js" defer></script>
+<script src="/assets/app.js" defer></script>
+<script src="/assets/meu-design.js" defer></script>
+<script src="/assets/novo-visual.js" defer></script>
+<script src="/assets/simbolos-avante.js" defer></script>
+</body>
+</html>

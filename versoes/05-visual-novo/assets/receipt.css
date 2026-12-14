@@ -1,0 +1,27 @@
+@page { size:auto;margin:3mm; }
+* { box-sizing:border-box; }
+body.aerp-print-receipt { width:74mm;max-width:74mm;margin:0 auto;color:#111;font:11px/1.4 Arial,sans-serif;background:#fff; }
+body.aerp-print-receipt[data-paper-width="58"] { width:52mm;max-width:52mm;font-size:10px; }
+.aerp-receipt-head { text-align:center;padding:3mm 0;border-bottom:1px dashed #555; }
+h2 { margin:0 0 2mm;font-size:15px;line-height:1.25;overflow-wrap:anywhere; }
+p { margin:1mm 0; }
+.aerp-receipt-head .aerp-muted { display:block;font-size:10px;letter-spacing:.25px; }
+.aerp-receipt-customer { padding:2mm 0;border-bottom:1px dashed #777;overflow-wrap:anywhere; }
+table { width:100%;border-collapse:collapse;table-layout:fixed;margin:2mm 0; }
+th { font-size:9px;border-bottom:1px solid #666; }
+th,td { padding:2mm .4mm;text-align:left;vertical-align:top;overflow-wrap:anywhere; }
+th:first-child,td:first-child { width:48%; }
+th:nth-child(2),td:nth-child(2) { width:23%;text-align:right; }
+th:last-child,td:last-child { width:29%;text-align:right; }
+td { border-bottom:1px dotted #aaa; }
+dl { display:grid;grid-template-columns:1fr auto;gap:1.8mm;margin:3mm 0;padding-top:2mm;border-top:1px dashed #555; }
+dt,dd { margin:0; }
+dd { text-align:right;font-variant-numeric:tabular-nums; }
+.aerp-total-strong { font-size:16px;font-weight:700; }
+small,.aerp-muted,.aerp-receipt-note { font-size:9px;color:#444; }
+.aerp-cell-note { display:block;margin-top:1mm; }
+.aerp-table-wrap { overflow:visible; }
+.aerp-receipt-note { text-align:center;border-top:1px dashed #777;padding-top:2mm; }
+.aerp-pill { display:block;text-align:center;font-weight:bold;padding:1mm; }
+tr,.aerp-receipt-head,.aerp-receipt-customer,dl { break-inside:avoid; }
+@media print { body.aerp-print-receipt { margin:0; } }

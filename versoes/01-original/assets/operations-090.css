@@ -1,0 +1,16 @@
+/* Shipment route: transform-only motion, a static equivalent for reduced motion. */
+#aerp-app .aerp-shipping-route{display:flex;align-items:center;gap:12px;min-width:0;padding:24px 20px;border-radius:20px;background:linear-gradient(115deg,var(--av-blue-soft),var(--av-surface));color:var(--av-blue);overflow:hidden}
+#aerp-app .aerp-shipping-route>span{display:grid;place-items:center;flex:0 0 46px;height:46px;border:1px solid var(--av-line);border-radius:14px;background:var(--av-surface);box-shadow:0 4px 12px #155bd80d}
+#aerp-app .aerp-shipping-route>span svg{width:26px;height:26px}
+#aerp-app .aerp-shipping-road{position:relative;flex:1;min-width:0;height:2px;border-top:2px dashed color-mix(in srgb,var(--av-blue) 30%,transparent)}
+#aerp-app .aerp-shipping-truck{position:absolute;left:0;top:-27px;width:46px;height:32px;display:grid;place-items:center;background:var(--av-surface);border-radius:10px;color:var(--av-blue);filter:drop-shadow(0 3px 5px #145ace22)}
+#aerp-app .aerp-shipping-truck svg{width:38px;height:29px}
+#aerp-app .aerp-shipping-route.is-quoting .aerp-shipping-truck{animation:aerp-shipping-drive 1.8s cubic-bezier(.3,.65,.3,1) infinite}
+#aerp-app .aerp-shipping-route.is-arrived .aerp-shipping-truck{left:calc(100% - 46px);animation:aerp-shipping-arrive .65s ease-out both}
+#aerp-app .aerp-shipping-endpoints{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+#aerp-app .aerp-shipping-measure-status{margin:0;min-height:1em;color:var(--av-muted);font-size:12px;line-height:1.5}
+#aerp-app .aerp-shipping-results{padding:16px;display:grid;gap:18px}
+@keyframes aerp-shipping-drive{0%{left:0;opacity:.5}15%{opacity:1}85%{opacity:1}100%{left:calc(100% - 46px);opacity:.5}}
+@keyframes aerp-shipping-arrive{from{left:0}to{left:calc(100% - 46px)}}
+@media(max-width:540px){#aerp-app .aerp-shipping-endpoints{grid-template-columns:minmax(0,1fr);gap:12px}#aerp-app .aerp-shipping-route{padding:22px 12px;gap:6px}}
+@media(prefers-reduced-motion:reduce){#aerp-app .aerp-shipping-route .aerp-shipping-truck{animation:none!important}}

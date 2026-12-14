@@ -1,0 +1,75 @@
+/* Paleta Avante: todas as cores do sistema ficam só neste arquivo.
+   Regras: cores sólidas, sem degradê; sem branco puro em fundo; azul da marca só em ação, item ativo, link e foco. */
+.paleta-avante, :root {
+  /* Marca */
+  --cor-marca: #0a5ee6;
+  --cor-marinho: #102760;
+
+  /* Escala do azul (matiz da logo) */
+  --azul-50: #f0f4fa;  --azul-100: #e3ebf7; --azul-200: #c7d7ee; --azul-300: #97b5e2;
+  --azul-400: #5a8bdb; --azul-500: #0a5ee6; --azul-600: #0952c8; --azul-700: #0c45a3;
+  --azul-800: #234a82; --azul-900: #193762; --azul-950: #102760;
+
+  /* 60% · fundos: claros e levemente quentes, como no modo conforto */
+  --cor-fundo: #f1f0eb;
+  --cor-cartao: #faf9f6;
+  --cor-recuo: #ebeae4;      /* cabeçalho de tabela, área secundária */
+  --cor-campo: #fdfcfa;      /* campo de formulário */
+  --cor-passar: #f3f2ed;     /* linha com o mouse em cima */
+  --cor-selecao: #e3ebf7;    /* linha ou aba selecionada */
+
+  /* 30% · texto, linhas e menu: puxados para o azul da marca */
+  --cor-texto: #2d3847;
+  --cor-texto-2: #535e6d;
+  --cor-linha: #dcdcd6;
+  --cor-linha-campo: #7f8a99;
+  --cor-menu: #234a82;
+  --cor-menu-texto: #f4f3ee;
+  --cor-menu-texto-2: #e2e9f3;
+  --cor-menu-passar: #2d5692;
+  --cor-menu-ativo: #faf9f6;
+  --cor-menu-ativo-texto: #0c45a3;
+  --cor-menu-trilho: #4a6c9e; /* linha que liga os subitens */
+  --cor-menu-desenho: #4569a2; /* linhas da logo no fundo */
+  --cor-pdv: #102760;
+
+  /* 10% · destaque */
+  --cor-acao: #0a5ee6;
+  --cor-acao-passar: #0952c8;
+  --cor-acao-apertar: #0c45a3;
+  --cor-acao-texto: #fdfcfa;
+  --cor-link: #0952c8;
+  --cor-foco: #0a5ee6;
+
+  /* Situações: fundo suave + texto escuro, sempre com ícone ou palavra junto */
+  --cor-sucesso: #1e6545;  --cor-sucesso-fundo: #dfeee5;
+  --cor-aviso: #7a4f08;    --cor-aviso-fundo: #f6e9cc;
+  --cor-erro: #a1312c;     --cor-erro-fundo: #f6e0dc;
+  --cor-info: #1b5580;     --cor-info-fundo: #dceaf3;
+  --cor-neutro: #535e6d;   --cor-neutro-fundo: #e6e6e0;
+  --cor-desligado: #e6e5df; --cor-desligado-texto: #6b7480;
+
+  /* Situações em fundo cheio, com texto claro */
+  --cor-sucesso-solido: #1e6545; --cor-aviso-solido: #7a4f08; --cor-erro-solido: #a1312c; --cor-info-solido: #1b5580; --cor-solido-texto: #fdfcfa;
+
+  /* Gráficos: usar nesta ordem */
+  --grafico-1: #2a6bd4; --grafico-2: #c47a1b; --grafico-3: #16876a; --grafico-4: #9a55b8; --grafico-5: #c4504a;
+  --grafico-grade: #e2e1db;
+
+  --cor-sombra: #2731431f;
+  --cor-veu: #1c305080;      /* atrás das janelas */
+}
+.paleta-avante.escuro, :root[data-avante-theme=dark] {
+  --cor-fundo: #24324b; --cor-cartao: #2c3c58; --cor-recuo: #344665; --cor-campo: #26354f; --cor-passar: #324462; --cor-selecao: #364c77;
+  --cor-texto: #e6eaf1; --cor-texto-2: #b9c5d7; --cor-linha: #425472; --cor-linha-campo: #8b9bb3;
+  --cor-menu: #1c3050; --cor-menu-texto: #e8ebef; --cor-menu-texto-2: #c4d0e0; --cor-menu-passar: #263d63;
+  --cor-menu-ativo: #dfe7f3; --cor-menu-ativo-texto: #193762; --cor-menu-trilho: #40587c; --cor-menu-desenho: #3a5580; --cor-pdv: #2b4a7c;
+  --cor-acao: #86b1f0; --cor-acao-passar: #9abef3; --cor-acao-apertar: #adcbf6; --cor-acao-texto: #12213a; --cor-link: #a3c5f5; --cor-foco: #a3c5f5;
+  --cor-sucesso: #a0dabc; --cor-sucesso-fundo: #28503f; --cor-aviso: #ecca8a; --cor-aviso-fundo: #524528;
+  --cor-erro: #f3b4ae; --cor-erro-fundo: #5b3538; --cor-info: #a8d1ec; --cor-info-fundo: #2b4d66;
+  --cor-neutro: #b9c5d7; --cor-neutro-fundo: #3c4d69; --cor-desligado: #374864; --cor-desligado-texto: #9dabc0;
+  --cor-sucesso-solido: #2b6b50; --cor-aviso-solido: #77541a; --cor-erro-solido: #9a403c; --cor-info-solido: #2c6288;
+  --grafico-1: #6a9bea; --grafico-2: #cf8d3a; --grafico-3: #36a887; --grafico-4: #ac7fda; --grafico-5: #e0776a; --grafico-grade: #3d4e6b;
+  --cor-sombra: #0e182b59;
+  --cor-veu: #16223a8c;
+}

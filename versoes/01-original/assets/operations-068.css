@@ -1,0 +1,104 @@
+/* Scoped accents for operational screens. */
+#aerp-app .aerp-company-menu {margin:4px 0 14px}
+#aerp-app .aerp-company-menu>summary {padding:8px 10px;gap:9px;min-height:52px;border-radius:12px}
+#aerp-app .aerp-company-menu>summary:hover {background:#f8fbff;border-color:#98b3da}
+#aerp-app .aerp-company-menu>summary .aerp-company-picker-icon {display:grid;place-items:center;flex:0 0 auto}
+#aerp-app .aerp-company-picker-icon .aerp-company-card-logo {width:31px;height:31px}
+#aerp-app .aerp-company-picker-copy .aerp-company-picker-label {position:static;font-size:.72rem;font-weight:600;color:#516786}
+#aerp-app .aerp-topbar-utilities>.aerp-company-menu>summary {min-height:40px;padding:4px 7px}
+#aerp-app .aerp-topbar-utilities .aerp-company-picker-icon .aerp-company-card-logo {width:24px;height:24px}
+#aerp-app .aerp-company-menu[open]>summary>svg {transform:rotate(180deg)}
+
+#aerp-app .aerp-partner-dialog.is-supplier {--partner-color:#513397;--partner-bg:#f3effe}
+#aerp-app .aerp-partner-dialog>.aerp-form {padding:clamp(14px,3vw,24px)}
+#aerp-app .aerp-partner-dialog .aerp-partner-form-hero {min-height:0;padding:10px 14px;border-radius:12px}
+#aerp-app .aerp-partner-dialog .aerp-partner-form-section {padding:12px 14px;border:1px solid #e0e4ef;border-radius:12px;background:#fafbfe}
+#aerp-app .aerp-partner-dialog .aerp-partner-form-section h3 {margin:0 0 9px;color:var(--partner-color);font-size:.94rem}
+#aerp-app .aerp-partner-form-section .aerp-fields {gap:10px 14px}
+#aerp-app .aerp-partner-dialog .aerp-partner-detail {background:linear-gradient(160deg,var(--partner-bg),#fff 175px);border-radius:0 0 16px 16px}
+
+#aerp-app .aerp-register-page.is-contracts .aerp-register-heading {background:linear-gradient(110deg,#ece6ff,#e9f5ff);border-color:#d9d6f3;color:#402a79}
+#aerp-app .aerp-register-page.is-contracts .aerp-register-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+#aerp-app .aerp-register-page.is-contracts .aerp-register-button {border-radius:14px;box-shadow:0 3px 10px #4228640b}
+#aerp-app .aerp-register-page.is-contracts .aerp-register-button:hover {border-color:#aa98de;background:#faf7ff}
+#aerp-app .aerp-register-dialog.is-contract>.aerp-register-detail {padding:clamp(14px,3vw,26px);display:grid;gap:17px;min-width:0}
+#aerp-app .aerp-contract-banner {display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:17px;border:1px solid #dfd3f8;border-radius:14px;background:linear-gradient(120deg,#f0e7fe,#edf5ff);color:#3c2660}
+#aerp-app .aerp-contract-banner>div {display:grid;gap:3px;flex:1;min-width:min(160px,100%);overflow-wrap:anywhere}
+#aerp-app .aerp-contract-banner>div span {font-size:.78rem;color:#604e79}
+#aerp-app .aerp-contract-pill {display:inline-flex;padding:4px 9px;border-radius:999px;font-size:.75rem;font-weight:680;white-space:nowrap;background:#eceff5;color:#3e4c62}
+#aerp-app .aerp-contract-pill[data-tone=active] {background:#ddf4e8;color:#135a41}
+#aerp-app .aerp-contract-pill[data-tone=scheduled] {background:#e7edff;color:#334e9b}
+#aerp-app .aerp-contract-pill[data-tone=ended] {background:#ffecd0;color:#72400c}
+#aerp-app .aerp-contract-ledger,#aerp-app .aerp-contract-files {min-width:0;padding:13px;border:1px solid #e2e3ed;border-radius:13px;background:#fbfaff}
+#aerp-app .aerp-contract-ledger>h3 {margin:0 0 11px;color:#453176}
+#aerp-app .aerp-contract-files .aerp-private-assets {margin:0}
+#aerp-app .aerp-contract-extra {padding:12px 14px;border:1px solid #dfd7ef;border-radius:12px}
+#aerp-app .aerp-contract-extra[open] .aerp-fields {margin-top:12px}
+#aerp-app .aerp-register-dialog.is-contract .aerp-employee-form-section {border-color:#e0d6f1;background:#fbf8ff}
+#aerp-app .aerp-register-dialog.is-contract .aerp-employee-form-section h3 {color:#513397}
+
+#aerp-app .aerp-loan-posting {padding:10px 12px;border:1px solid #d7e5f8;border-radius:12px;background:#f4f8ff;min-width:0}
+#aerp-app .aerp-loan-posting[data-component=interest] {background:#fff7e8;border-color:#f1deb5}
+#aerp-app .aerp-loan-posting[data-component=charges] {background:#f5f0ff;border-color:#e3d6f8}
+#aerp-app .aerp-loan-posting h4 {margin:0 0 8px;font-size:.88rem}
+#aerp-app .aerp-loan-posting[hidden] {display:none}
+
+#aerp-app .aerp-terminal-device {position:relative;gap:8px;min-height:0;border-radius:24px 24px 18px 18px;padding:10px 11px 8px}
+#aerp-app .aerp-terminal-device::before {pointer-events:none}
+#aerp-app .aerp-terminal-reader {display:flex;justify-content:center;gap:4px;height:5px;align-items:center}
+#aerp-app .aerp-terminal-reader i {width:3px;height:3px;border-radius:50%;background:#fff6}
+#aerp-app .aerp-terminal-reader i:first-child {background:#91efc2;box-shadow:0 0 5px #91efc295}
+#aerp-app .aerp-terminal-screen {min-height:62px;padding:6px 7px;border:2px solid #12233d;box-shadow:inset 0 0 12px #709bc733}
+#aerp-app .aerp-terminal-screen-top {display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+#aerp-app .aerp-terminal-screen-top .aerp-instrument-brand {font-size:.66rem;gap:3px;min-width:0;padding:4px}
+#aerp-app .aerp-terminal-screen-top .aerp-card-contactless {color:#284675;flex:none;width:12px;height:12px}
+#aerp-app .aerp-terminal-keypad {width:85%;justify-self:center;gap:3px}
+#aerp-app .aerp-terminal-keypad i {display:grid;place-items:center;border-radius:4px;min-height:9px;height:auto;background:#101b2e;color:#f6fbff;font:600 8px/1.4 system-ui;box-shadow:inset 0 1px #fff3}
+#aerp-app .aerp-terminal-keypad i:nth-last-child(3) {background:#812c36}
+#aerp-app .aerp-terminal-keypad i:nth-last-child(2) {background:#73511b}
+#aerp-app .aerp-terminal-keypad i:last-child {background:#146246}
+#aerp-app .aerp-terminal-slot {width:70%;height:3px;justify-self:center;border-radius:4px;background:#091525}
+#aerp-app .aerp-terminal-entry-context,#aerp-app .aerp-shipping-status {display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:#e9f4fc;color:#204c77}
+#aerp-app :is(.aerp-terminal-entry-context,.aerp-shipping-status) div {display:grid;gap:3px}
+#aerp-app .aerp-shipping-connection {display:grid;gap:12px;padding:16px}
+
+.aerp-reconcile-border {position:fixed;z-index:10000;inset:0;pointer-events:none;padding:3px;opacity:0;
+    background:linear-gradient(110deg,#1799c2,#5b45cf,#299b72,#1799c2);background-size:230% 100%;
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+    animation:aerp-border-fade-in .22s ease-out forwards,aerp-border-flow 1.5s linear 4;
+}
+.aerp-reconcile-border.is-confirmed {background-image:linear-gradient(110deg,#169a77,#14a3c3,#8de7b8,#169a77)}
+.aerp-reconcile-border.is-ending {animation:aerp-border-out .62s ease-out both,aerp-border-flow 1s linear 1}
+@keyframes aerp-border-fade-in {to {opacity:.88}}
+.aerp-reconcile-border.is-quick.is-ending {animation-name:aerp-border-flash,aerp-border-flow}
+@keyframes aerp-border-out {from {opacity:.88} to {opacity:0}}
+@keyframes aerp-border-flash {0% {opacity:0} 38% {opacity:.88} 100% {opacity:0}}
+@keyframes aerp-border-flow {to {background-position:230% 0}}
+@media(max-width:560px) {
+    #aerp-app .aerp-contract-banner {padding:12px;gap:9px}
+    #aerp-app .aerp-contract-ledger,#aerp-app .aerp-contract-files {padding:9px}
+}
+@media(prefers-reduced-motion:reduce) {
+    .aerp-reconcile-border {display:none}
+    #aerp-app .aerp-company-menu[open]>summary>svg {transition:none}
+}
+
+#aerp-app .aerp-loan-paid-components {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 12px;margin:0}
+#aerp-app .aerp-loan-paid-components div {display:flex;align-items:baseline;gap:6px;padding:4px 8px;border-radius:8px;background:#ecf4ff;color:#234c7f;font-size:.8rem}
+#aerp-app .aerp-loan-paid-components div:nth-child(2) {background:#fff2df;color:#703f0d}
+#aerp-app .aerp-loan-paid-components div:last-child {background:#e6f6ef;color:#165942}
+#aerp-app .aerp-loan-paid-components dd {margin:0;font-weight:680;font-variant-numeric:tabular-nums}
+
+#aerp-app .aerp-partner-dialog>.aerp-form>.aerp-fields {gap:12px}
+#aerp-app .aerp-partner-form-section summary {font-weight:670;color:var(--partner-color)}
+#aerp-app .aerp-partner-form-section[open]>label {margin-top:10px}
+#aerp-app .aerp-contract-pill[data-tone=due] {background:#ffefd6;color:#70460e}
+#aerp-app .aerp-contract-empty {padding:12px 0 3px;margin:0;color:#526684;font-size:.9rem}
+@media(max-width:600px) {
+    #aerp-app .aerp-contract-ledger table {display:block;min-width:0;width:100%}
+    #aerp-app .aerp-contract-ledger thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+    #aerp-app .aerp-contract-ledger tbody {display:grid}
+    #aerp-app .aerp-contract-ledger tbody tr {display:grid;min-width:0;gap:4px;padding:8px;border-block-end:1px solid #e1e6ef}
+    #aerp-app .aerp-contract-ledger td {display:flex;justify-content:space-between;gap:8px;padding:4px 0;min-width:0;white-space:normal;overflow-wrap:anywhere;border:0}
+    #aerp-app .aerp-contract-ledger td[data-label]:not([data-label=""])::before {content:attr(data-label);font-weight:650;flex:none}
+}

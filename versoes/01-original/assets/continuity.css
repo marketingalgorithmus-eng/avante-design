@@ -1,0 +1,16 @@
+/* Controls stay interactive while finite motion runs. No blanket transition:all. */
+.aerp-unsaved-warning{position:sticky;bottom:0;z-index:3;padding:16px;border:1px solid #e5bc71;border-radius:12px;background:#fff9ed;color:#5a420d;box-shadow:0 -4px 18px #293d4110;display:grid;gap:12px}
+.aerp-unsaved-warning .aerp-empty-actions{justify-content:flex-end;flex-wrap:wrap}
+.aerp-label-settings{--label-padding:20px;display:grid;gap:16px;min-width:0;padding:var(--label-padding)}
+.aerp-label-settings>.aerp-form-actions{position:sticky;bottom:calc(-1 * var(--label-padding));margin:0 calc(-1 * var(--label-padding)) calc(-1 * var(--label-padding));padding:14px var(--label-padding);background:#fff;z-index:2}
+.aerp-label-settings .aerp-fields{margin:0}
+.aerp-label-settings .aerp-finance-optional>div{padding-top:14px}
+.aerp-label-layout-status{margin:0;color:var(--aerp-text,#213b35);font-weight:600;font-variant-numeric:tabular-nums}
+.aerp-label-sheet-preview{max-width:360px;width:100%;aspect-ratio:var(--label-aspect,1.74);justify-self:center;display:grid;place-items:center;padding:12px;border:1px solid #dbe3df;border-radius:8px;background:white;overflow:hidden}
+.aerp-label-sheet-preview .aerp-barcode-label{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;color:#111}
+.aerp-label-sheet-preview .aerp-barcode-symbol{width:100%!important;height:58px!important;min-height:0!important;max-width:none!important}
+.aerp-label-sheet-preview strong{font-size:13px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aerp-label-sheet-preview code{font-size:12px;max-width:100%;overflow-wrap:anywhere}
+.aerp-label-sheet-preview small{font-size:11px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.aerp-label-settings{--label-padding:15px}.aerp-label-settings .aerp-fields{grid-template-columns:minmax(0,1fr)}.aerp-unsaved-warning .aerp-empty-actions>*{flex:1 1 140px}.aerp-label-sheet-preview{max-width:100%}}
+@media(prefers-reduced-motion:no-preference){.aerp-button{transition:background-color .16s,color .16s,border-color .16s,box-shadow .16s,transform .16s}.aerp-button:active:not(:disabled){transform:translateY(1px) scale(.985)}.aerp-nav-link{transition:background-color .18s,color .18s}.aerp-editable-cell:focus-visible,.aerp-editable-cell:hover{transition:background-color .15s,border-color .15s}}

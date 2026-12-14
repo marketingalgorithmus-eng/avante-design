@@ -1,0 +1,33 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Comparar versões · Avante Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;font:14px "Segoe UI",sans-serif;color:#1d2733;background:#e6e9ee}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid #cfd6df}
+h1{font-size:15px;margin:0 auto 0 0}button,select{font:inherit;padding:6px 10px;border:1px solid #b5bfcc;border-radius:6px;background:#fff;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#1f4e86;border-color:#1f4e86;color:#fff}:focus-visible{outline:2px solid #1f6feb;outline-offset:2px}
+#area{flex:1;display:flex;gap:10px;padding:10px;min-height:0}.lado{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.topo{display:flex;gap:8px;align-items:center}.topo select{min-width:0;flex:1}.tela{flex:1;position:relative;overflow:hidden;border:1px solid #b5bfcc;border-radius:6px;background:#fff}
+iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0}.um .lado:not(.ativo){display:none}#aviso{min-height:1.3em;color:#3b4a5c}
+</style>
+<header><h1>Comparar versões</h1><span id="aviso" role="status"></span>
+<button id="dois" aria-pressed="true">Lado a lado</button><button id="um" aria-pressed="false">Uma por vez</button><button id="troca" hidden>Trocar</button></header>
+<div id="area"></div>
+<script>
+const area=document.getElementById('area'),aviso=document.getElementById('aviso'),lados=[];let vs=[];
+const nome=v=>v?v.replace(/^(\d+)-/,'$1 · ').replace(/-/g,' '):'Atual (em uso)';
+const url=(v,w)=>{let p='/dashboard',h='';try{if(w&&/^\/dashboard/.test(w.location.pathname)){p=w.location.pathname;h=w.location.hash}}catch{}return p+'?versao='+(v||'atual')+h};
+function opcoes(s,v){s.replaceChildren(...['',...vs].map(x=>new Option(nome(x),x)));s.value=v}
+function cria(i,v){const d=document.createElement('div');d.className='lado'+(i?'':' ativo');d.innerHTML='<div class="topo"><select aria-label="Versão"></select><button>Voltar para esta</button></div><div class="tela"><iframe title="Versão"></iframe></div>';
+ area.append(d);const l={d,s:d.querySelector('select'),b:d.querySelector('button'),t:d.querySelector('.tela'),f:d.querySelector('iframe'),lugar:''};lados.push(l);opcoes(l.s,v);l.b.hidden=!v;
+ l.f.src=url(v);l.s.onchange=()=>{l.b.hidden=!l.s.value;l.f.src=url(l.s.value,l.f.contentWindow)};
+ l.b.onclick=async()=>{if(!confirm('Usar "'+nome(l.s.value)+'" na cópia? O visual em uso agora fica guardado.'))return;const r=await fetch('/lab/versoes/voltar',{method:'POST',body:JSON.stringify({versao:l.s.value})}),j=await r.json();aviso.textContent=r.ok?'Pronto: a cópia voltou para '+nome(j.versao)+'.':j.message;await carrega();for(const x of lados){opcoes(x.s,x.s.value);if(!x.s.value)x.f.contentWindow.location.reload()}};
+ l.f.onload=()=>{const w=l.f.contentWindow;l.lugar||=w.location.pathname+w.location.hash;w.addEventListener('scroll',e=>{const o=lados[1-i].f.contentWindow;if(e.target!==w.document||!o||l.eco){l.eco=false;return}if(Math.abs(o.scrollY-w.scrollY)>1){lados[1-i].eco=true;o.scrollTo(0,w.scrollY)}},true)}}
+function mede(){for(const l of lados){const w=l.t.clientWidth,h=l.t.clientHeight;if(!w)continue;const L=Math.max(1366,w),k=w/L;Object.assign(l.f.style,{width:L+'px',height:h/k+'px',transform:'scale('+k+')'})}}
+// A tela aberta de um lado abre também do outro.
+setInterval(()=>{lados.forEach((l,i)=>{try{const w=l.f.contentWindow,o=lados[1-i],ow=o.f.contentWindow;if(w.document.readyState!=='complete'||!l.lugar)return;const a=w.location.pathname+w.location.hash;
+ if(l.espera){if(a===l.lugar||Date.now()>l.espera){l.espera=0;l.lugar=a}return}
+ if(a===l.lugar||!/^\/dashboard/.test(a))return;l.lugar=a;o.lugar=a;o.espera=Date.now()+8000;if(ow.location.pathname===w.location.pathname)ow.location.hash=w.location.hash;else o.f.src=url(o.s.value,w)}catch{}})},300);
+const modo=u=>{area.className=u?'um':'';um.setAttribute('aria-pressed',u);dois.setAttribute('aria-pressed',!u);troca.hidden=!u;mede()};
+const um=document.getElementById('um'),dois=document.getElementById('dois'),troca=document.getElementById('troca');um.onclick=()=>modo(true);dois.onclick=()=>modo(false);troca.onclick=()=>{lados.forEach(l=>l.d.classList.toggle('ativo'));mede()};
+async function carrega(){vs=await (await fetch('/lab/versoes')).json()}
+carrega().then(()=>{const q=new URLSearchParams(location.search);const a=q.get('a')??vs[vs.length-1]??'',b=q.get('b')??'';cria(0,vs.includes(a)?a:'');cria(1,vs.includes(b)?b:'');mede();new ResizeObserver(mede).observe(area)});
+</script></html>

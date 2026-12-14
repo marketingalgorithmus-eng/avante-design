@@ -1,0 +1,351 @@
+/* Avante Lab: visual novo (cartões amplos, pílulas, abas no topo, catálogo em blocos, orçamento no PDV).
+   Carregado depois de meu-design.css. As cores continuam só em paleta-avante.css, sem degradê. */
+:root:root:root, #aerp-app#aerp-app#aerp-app {
+  --av-radius-card: 20px; --av-radius-control: 12px; --av-radius-modal: 24px;
+  --lab-curva: cubic-bezier(.22, .8, .3, 1);
+  --lab-sombra: 0 1px 2px color-mix(in srgb, var(--cor-sombra) 40%, transparent), 0 6px 18px color-mix(in srgb, var(--cor-sombra) 32%, transparent);
+  --lab-borda: color-mix(in srgb, var(--cor-linha) 60%, transparent);
+}
+
+#aerp-app#aerp-app {
+  /* 1. Botões em pílula e movimento leve, igual em todo lugar */
+  :is(.aerp-main, .aerp-dialog) .aerp-button:not(.aerp-icon-button, .aerp-nav-link, .aerp-segmented-option, .aerp-calendar-day, .aerp-editable-cell, .aerp-editor-tab, .aerp-choice, .aerp-home-routine, .aerp-product-tile, .aerp-instrument-tile, .aerp-automation-template, .aerp-product-title, .aerp-report-favorite-card, .aerp-radar-event, .aerp-monitor-indicator, .aerp-register-tile, .aerp-loan-tile, .aerp-investment-tile, .aerp-quantity-step, .aerp-dashboard-due-line, .aerp-account-balance, .aerp-finance-metric-link, .aerp-donut-option, .aerp-report-template, .aerp-setting-task, .aerp-monitor-indicator-link, .aerp-consortium-card-button, .aerp-register-button, .aerp-contract-drive-tile) { border-radius: 999px; }
+  .aerp-main .aerp-button:is(.aerp-dashboard-due-line, .aerp-setting-task, .aerp-monitor-indicator-link) { border-radius: 0; }
+  .aerp-main .aerp-button:is(.aerp-account-balance, .aerp-finance-metric-link, .aerp-report-template, .aerp-consortium-card-button, .aerp-register-button, .aerp-contract-drive-tile) { border-radius: 16px; }
+  .aerp-main .aerp-button.aerp-donut-option { border-radius: 14px; }
+  .aerp-main :is(.aerp-page-link, .aerp-report-area, .aerp-settings-tab, .aerp-production-tab) { border-radius: 999px; }
+  .aerp-page-actions .aerp-button { padding-inline: 18px; min-height: 40px; }
+  :is(.aerp-button, .aerp-nav-link, summary, .aerp-page-link, .lab-aba, .lab-chip) { transition: background-color .18s var(--lab-curva), color .18s var(--lab-curva), border-color .18s var(--lab-curva), transform .18s var(--lab-curva), opacity .18s; }
+  .aerp-button:active:not(:disabled, .aerp-segmented-option) { transform: scale(.98); }
+  .aerp-icon-button { border-radius: 999px; }
+
+  .aerp-segmented:not(.aerp-bank-underline) { border-radius: 999px; background: var(--cor-recuo); padding: 4px; }
+  .aerp-segmented.aerp-segmented:not(.aerp-bank-underline) .aerp-segmented-thumb.aerp-segmented-thumb { border-radius: 999px; background: var(--cor-cartao) !important; border-color: transparent !important; box-shadow: 0 1px 4px var(--cor-sombra); transition: transform .2s var(--lab-curva), width .2s var(--lab-curva), left .2s var(--lab-curva); }
+  .aerp-segmented.aerp-segmented:not(.aerp-bank-underline) .aerp-segmented-option { border-radius: 999px; }
+
+  /* 2. Topo: abas da área aberta */
+  .aerp-topbar { gap: 20px; }
+  .lab-abas { display: none; }
+  @media (min-width: 1180px) {
+    .lab-abas { display: flex; gap: 2px; padding: 4px; background: var(--cor-cartao); border: 1px solid var(--cor-linha); border-radius: 999px; min-width: 0; flex: 0 1 auto; overflow: hidden; }
+    &.lab-tem-abas .aerp-function-trigger { flex: 0 1 260px; min-width: 150px; margin-inline: auto 0; }
+    &.lab-tem-abas .aerp-topbar-search-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+  .lab-aba { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; color: var(--cor-texto-2); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .lab-aba:hover { background: var(--cor-recuo); color: var(--cor-texto); }
+  .lab-aba[aria-current=page] { background: var(--cor-pdv); color: var(--cor-menu-texto); }
+  .lab-aba:focus-visible { outline-offset: -3px; }
+  .aerp-topbar :is(.aerp-function-trigger, .aerp-assistant-trigger, .aerp-user-menu > summary) { box-shadow: none; border: 1px solid var(--cor-linha); background: var(--cor-cartao); border-radius: 999px; }
+
+  /* 3. Menu: mesmo desenho; abre e guarda deslizando, um grupo por vez */
+  .aerp-sidebar-panel { border-radius: 24px; }
+  .aerp-sidebar, .aerp-sidebar-panel { transition: width .24s var(--lab-curva); }
+  .aerp-main { transition: margin .24s var(--lab-curva), padding .24s var(--lab-curva); }
+  .aerp-sidebar-panel :is(.aerp-nav-link, .aerp-nav-group > summary) { border-radius: 999px; }
+  .aerp-sidebar-panel .aerp-nav-group > summary > svg:last-child { transition: transform .24s var(--lab-curva); }
+  .aerp-sidebar-panel .aerp-nav-children .aerp-nav-link { transition: background-color .22s var(--lab-curva), color .22s var(--lab-curva), padding .22s var(--lab-curva); }
+  @media (hover: hover) { .aerp-sidebar-panel .aerp-nav-children .aerp-nav-link:not(.is-active):hover { padding-inline-start: 16px; } }
+
+  /* 4. Títulos, cartões, tabelas e campos */
+  .aerp-page-head h1 { font-size: clamp(24px, 2.2vw, 32px); letter-spacing: -.02em; }
+  .aerp-main :is(.aerp-card, .aerp-panel, .aerp-metric, .aerp-extension-card, .aerp-market-heading, .aerp-register-tile, .aerp-loan-tile, .aerp-loan-metric, .aerp-investment-tile, .aerp-report-favorite-card, .aerp-media-card, .aerp-automation-template, .aerp-radar-metric, .aerp-sales-summary, .aerp-finance-filters, .aerp-dashboard-agenda, .aerp-dashboard-cash, .aerp-storage-usage, .aerp-account-balance, .aerp-loss-heading, .aerp-team-intro) { border-radius: 20px; box-shadow: var(--lab-sombra); border-color: var(--lab-borda); }
+  .aerp-main :is(.aerp-card, .aerp-panel) :is(.aerp-card, .aerp-panel, .aerp-metric) { box-shadow: none; border-radius: 16px; }
+  .aerp-main :is(.aerp-metric, .aerp-loan-metric) { padding: 20px; }
+  .aerp-main .aerp-metric :is(strong, .aerp-metric-value), .aerp-sales-metric strong { font-size: 24px; letter-spacing: -.01em; }
+  .aerp-dialog:not(.aerp-editor-with-photos) { border-radius: 24px; }
+  .aerp-dashboard-due.aerp-dashboard-due { border-radius: 16px; }
+
+  .aerp-table-wrap:not(.aerp-products-table) { border-radius: 20px; box-shadow: var(--lab-sombra); border-color: var(--lab-borda); }
+  .aerp-main :is(.aerp-card, .aerp-panel) .aerp-table-wrap { box-shadow: none; border-radius: 14px; }
+  .aerp-table-wrap:not(.aerp-products-table) th { background: transparent; padding-block: 14px 10px; }
+  @media (min-width: 701px) {
+    .aerp-table-wrap:not(.aerp-products-table) td { padding-block: 12px; }
+    .aerp-table-wrap:not(.aerp-products-table) :is(th, td):first-child { padding-inline-start: 20px; }
+    td.lab-iniciais { position: relative; padding-inline-start: 68px !important; height: 60px; }
+    td.lab-iniciais::before { content: attr(data-lab-ini); position: absolute; inset-inline-start: 20px; top: 50%; translate: 0 -50%; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--cor-selecao); color: var(--cor-link); font-size: 13px; font-weight: 700; }
+  }
+  .aerp-main .aerp-pill { border-radius: 999px; padding: 4px 10px; }
+  .aerp-main .aerp-pill:is(.is-success, .is-active, .is-paid, .is-warning, .is-error, .is-danger)::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-inline-end: 6px; vertical-align: 1px; flex: none; }
+  :is(.aerp-main, .aerp-dialog) :is(.aerp-field, form) :is(input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=color], [type=hidden]), select, textarea) { border-radius: 12px; }
+  .aerp-search-picker-control.aerp-search-picker-control { border-radius: 12px; }
+
+  /* 5. Painel: boas-vindas com atalhos ao lado dos números; gráfico logo abaixo */
+  @media (min-width: 1101px) {
+    .aerp-home.aerp-home-handoff { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+    .aerp-home-handoff :is(.aerp-insights, .aerp-insights > .aerp-async-result, .aerp-painel-view) { display: contents; }
+    .aerp-home-handoff > *, .aerp-home-handoff .aerp-insights > *, .aerp-home-handoff .aerp-painel-view > * { grid-column: 1 / -1; margin: 0; min-width: 0; order: 9; }
+    .aerp-home-handoff .aerp-insights > div:empty { display: none; }
+    .aerp-home-handoff > .aerp-home-hero { grid-column: span 5; order: 1; grid-row: 1; border-radius: 24px 24px 0 0 !important; padding: 28px 28px 8px !important; }
+    .aerp-home-handoff .aerp-insights > :has(> .aerp-home-workspace) { grid-column: span 5; order: 2; grid-row: 2; margin-top: -20px; display: grid; }
+    .aerp-home-handoff .aerp-insights > .aerp-home-indicator-slot { grid-column: 6 / -1; order: 2; grid-row: 1 / span 2; }
+    .aerp-home-handoff .aerp-painel-view > .lab-visao { order: 3; }
+    .aerp-home-handoff .aerp-insights > .aerp-home-calendar { grid-column: span 5; order: 4; align-self: start; }
+    .aerp-home-handoff .aerp-painel-view > .lab-pendencias { grid-column: span 7; order: 4; }
+    .aerp-home-handoff .aerp-home-workspace.aerp-home-workspace { border-radius: 0 0 24px 24px !important; }
+    .aerp-painel-kpis { grid-template-columns: 1fr 1fr !important; gap: 16px !important; }
+    .lab-visao .aerp-painel-flow { display: flex; flex-direction: column; gap: 16px; }
+    .lab-visao .aerp-painel-composition { order: -1; }
+    .lab-pendencias .aerp-painel-attention-grid { grid-template-columns: 1fr 1fr !important; gap: 16px; }
+    .aerp-home-calendar .aerp-button.aerp-calendar-day { min-height: 44px; }
+  }
+  .aerp-home-handoff .aerp-home-hero { background: var(--cor-selecao) !important; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; border-radius: 24px; padding: 24px !important; }
+  .aerp-home-hero .aerp-greeting-title { font-size: clamp(24px, 2.3vw, 34px) !important; line-height: 1.15; letter-spacing: -.025em; }
+  .aerp-home-hero .aerp-segmented.aerp-segmented { background: color-mix(in srgb, var(--cor-cartao) 60%, transparent); border-color: transparent; }
+  .aerp-home-handoff .aerp-home-workspace { background: var(--cor-selecao) !important; border: 0 !important; box-shadow: none !important; padding: 12px 28px 28px !important; border-radius: 24px; }
+  .aerp-home-workspace .aerp-home-routine-block > header h2 { font-size: 14px; }
+  .aerp-home-workspace header .aerp-button { background: transparent !important; border-color: transparent !important; color: var(--cor-link); }
+  .aerp-home-handoff .aerp-home-routines { display: flex !important; flex-wrap: wrap; gap: 8px; }
+  .aerp-home-handoff .aerp-home-routines .aerp-home-routine.aerp-home-routine { flex: 0 1 auto; width: auto; min-height: 44px; height: auto; padding: 5px 18px 5px 6px !important; border-radius: 999px; flex-direction: row; display: inline-flex; align-items: center; gap: 10px; border-color: transparent !important; font-size: 14px; }
+  .aerp-home-handoff .aerp-home-routine .aerp-button-content { flex-direction: row !important; display: inline-flex; align-items: center; gap: 10px; }
+  .aerp-home-handoff .aerp-home-routine .aerp-cue { width: 32px; height: 32px; border-radius: 50%; margin: 0; }
+  .aerp-home-handoff .aerp-home-routine.is-pos { background: var(--cor-acao) !important; color: var(--cor-acao-texto) !important; }
+  .aerp-home-handoff .aerp-home-routine.is-pos :is(.aerp-cue, .aerp-cue svg) { background: color-mix(in srgb, var(--cor-acao-texto) 18%, transparent); color: inherit !important; }
+  @media (hover: hover) { .aerp-home-handoff .aerp-home-routine.is-pos:hover { background: var(--cor-acao-passar) !important; } }
+  .aerp-home-handoff :is(.aerp-painel-card, .aerp-home-calendar, .aerp-painel-cash-chart) { border-radius: 20px; }
+  .aerp-home-handoff :is(.aerp-painel-card, .aerp-home-calendar):not(.is-brand) { box-shadow: var(--lab-sombra); border-color: var(--lab-borda); }
+  .aerp-home-handoff .aerp-painel-kpi { padding: 20px 22px; min-height: 176px; }
+  .aerp-home-handoff .aerp-painel-kpi .aerp-painel-value { font-size: 32px; letter-spacing: -.03em; }
+  .aerp-home-handoff .aerp-painel-kpi.is-home-income { background: color-mix(in srgb, var(--cor-sucesso-fundo) 55%, var(--cor-cartao)) !important; }
+  .aerp-home-handoff .aerp-painel-kpi.is-home-outgoing { background: color-mix(in srgb, var(--cor-erro-fundo) 50%, var(--cor-cartao)) !important; }
+  .aerp-home-handoff .aerp-painel-kpi.is-ink { background: color-mix(in srgb, var(--cor-aviso-fundo) 50%, var(--cor-cartao)) !important; }
+  .aerp-home-handoff .aerp-painel-kpi .aerp-painel-kpi-top > svg { box-sizing: content-box; width: 18px; height: 18px; padding: 9px; border-radius: 50%; background: color-mix(in srgb, var(--cor-cartao) 75%, transparent); color: var(--cor-texto); margin: -6px -6px -10px auto; }
+  .aerp-home-handoff .aerp-painel-kpi.is-brand .aerp-painel-kpi-top > svg { background: var(--cor-menu-passar); color: var(--cor-menu-texto); }
+  .aerp-home-calendar .aerp-button.aerp-calendar-day { border-radius: 12px; }
+  .aerp-painel-section-head h2 { font-size: 18px; letter-spacing: -.01em; }
+  .aerp-dashboard-bank-list > * { border-radius: 16px !important; background: var(--cor-fundo) !important; border-color: transparent !important; }
+
+  /* 6. Catálogo: a situação vira cartão de número; produtos em blocos com foto */
+  .aerp-catalog-view { display: flex; flex-direction: column; gap: 16px; }
+  .aerp-catalog-view > * { margin: 0 !important; }
+  .aerp-catalog-card { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0; overflow: visible; }
+  .aerp-catalog-card-head { border: 0 !important; padding: 0 !important; gap: 16px; }
+  .aerp-catalog-filter-panel { background: var(--cor-cartao); border: 0 !important; border-radius: 20px; margin: 16px 0 !important; padding: 12px 16px !important; box-shadow: var(--lab-sombra); }
+  .aerp-catalog-filter-panel .aerp-catalog-search input { border-radius: 999px; }
+  .aerp-products-table { border-radius: 20px; background: var(--cor-cartao); border: 0; box-shadow: var(--lab-sombra); }
+  .aerp-catalog-pagination { border: 0; background: transparent; }
+  .aerp-products-table :is(.aerp-pill, .aerp-availability, .aerp-stock-chip, .aerp-catalog-kind) { border-radius: 999px !important; }
+  .lab-visao-catalogo { display: none; }
+  @media (min-width: 701px) {
+    .aerp-catalog-status.aerp-catalog-status.aerp-catalog-status { display: grid; grid-template-columns: repeat(3, minmax(130px, 200px)); gap: 12px; background: transparent; border: 0; padding: 0; width: auto; border-radius: 0; }
+    .aerp-catalog-status .aerp-segmented-thumb { display: none; }
+    .aerp-catalog-status.aerp-catalog-status.aerp-catalog-status .aerp-segmented-option.aerp-segmented-option { display: flex; flex-direction: column-reverse; align-items: flex-start; justify-content: center; gap: 2px; height: 84px; padding: 0 20px; border-radius: 20px; background: var(--cor-cartao) !important; border: 1px solid transparent; box-shadow: var(--lab-sombra); font-size: 13px; width: auto; }
+    .aerp-catalog-status .aerp-segmented-option .aerp-catalog-tab-count.aerp-catalog-tab-count.aerp-catalog-tab-count { font-size: 24px; font-weight: 700; color: var(--cor-texto); line-height: 1.2; margin: 0; letter-spacing: -.02em; }
+    .aerp-catalog-status.aerp-catalog-status.aerp-catalog-status .aerp-segmented-option.aerp-segmented-option[aria-pressed=true] { background: var(--cor-selecao) !important; border-color: color-mix(in srgb, var(--cor-acao) 35%, transparent); }
+    .aerp-catalog-status [aria-pressed=true] .aerp-catalog-tab-count.aerp-catalog-tab-count.aerp-catalog-tab-count { color: var(--cor-link); }
+    .lab-visao-catalogo { display: inline-flex; padding: 4px; gap: 2px; border-radius: 999px; background: var(--cor-recuo); border: 1px solid var(--cor-linha); }
+    .lab-visao-catalogo button { border: 0; background: transparent; color: var(--cor-texto-2); font-family: inherit; font-size: 13px; font-weight: 600; min-height: 32px; padding: 0 14px; border-radius: 999px; cursor: pointer; transition: background-color .18s, color .18s; }
+    .lab-visao-catalogo button[aria-pressed=true] { background: var(--cor-cartao); color: var(--cor-link); box-shadow: 0 1px 4px var(--cor-sombra); }
+
+    .aerp-products-table.lab-blocos.lab-blocos {
+      background: transparent; box-shadow: none; overflow: visible;
+      table { display: block; min-width: 0 !important; background: transparent; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 20px; }
+      tbody tr { position: relative; display: grid; grid-template-columns: 1fr auto; align-content: start; align-items: center; gap: 2px 8px; padding: 10px 10px 14px; border-radius: 20px; background: var(--cor-cartao); border: 1px solid var(--lab-borda); box-shadow: var(--lab-sombra); transition: transform .2s var(--lab-curva), border-color .2s; }
+      tbody tr:has(td[colspan]) { grid-column: 1 / -1; display: block; }
+      tbody tr:hover { border-color: color-mix(in srgb, var(--cor-acao) 45%, transparent); transform: translateY(-2px); }
+      tbody tr > td.td, tbody tr > td { display: block; border: 0 !important; padding: 0 8px !important; background: transparent !important; width: auto; text-align: left; min-width: 0; position: static; }
+      tbody td:is([data-catalog-column=cost], [data-catalog-column=markup], [data-catalog-column=status]) { display: none; }
+      tbody td[data-catalog-column=selection] { position: absolute; top: 20px; left: 14px; z-index: 2; }
+      tbody td[data-catalog-column=item] { grid-column: 1 / -1; grid-row: 1; padding: 0 !important; }
+      .aerp-product-name-cell { display: block; width: auto; max-width: none; }
+      .aerp-product-miniature { display: grid; place-items: center; width: 100%; height: 168px; border-radius: 14px; border: 0; background: var(--cor-recuo); color: var(--cor-link); margin-bottom: 12px; overflow: hidden; }
+      .aerp-product-miniature img { width: 100%; height: 100%; object-fit: contain; padding: 10px; border: 0; }
+      .aerp-product-miniature svg { width: 40px; height: 40px; }
+      .aerp-product-name-cell > div { padding: 0 8px; display: flex; gap: 8px; align-items: center; }
+      .aerp-button.aerp-product-title { font-size: 15px; padding: 0; text-align: left; white-space: normal; min-height: 24px; }
+      td[data-catalog-column=category] { grid-row: 2; grid-column: 1 / -1; }
+      td[data-catalog-column=sku] { grid-row: 3; grid-column: 1 / -1; }
+      td:is([data-catalog-column=category], [data-catalog-column=sku]) .aerp-editable-cell { min-height: 24px; padding-block: 0; color: var(--cor-texto-2); font-size: 13px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      td[data-catalog-column=price] { grid-row: 4; grid-column: 1; margin-top: 8px; }
+      td[data-catalog-column=price] .aerp-editable-cell { font-size: 20px; font-weight: 700; letter-spacing: -.02em; margin-inline: -8px; padding-inline: 8px; text-align: left; justify-content: flex-start; }
+      td[data-catalog-column=stock] { grid-row: 4; grid-column: 2; margin-top: 8px; }
+      td[data-catalog-column=stock] .aerp-stock-chip::after { content: "\a0un."; }
+      td[data-catalog-column=stock] .aerp-muted { display: none; }
+      td[data-catalog-column=availability] { grid-row: 5; grid-column: 1; margin-top: 8px; }
+      td[data-catalog-column=actions] { grid-row: 5; grid-column: 2; margin-top: 8px; }
+    }
+  }
+
+  /* 7. PDV: abas, categorias em pílulas, produtos com foto e orçamento em destaque */
+  .lab-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; min-width: 0; padding: 2px; }
+  .lab-chip { flex: none; min-height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--cor-linha); background: var(--cor-cartao); color: var(--cor-texto); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .lab-chip:hover { background: var(--cor-passar); border-color: var(--cor-linha-campo); }
+  .lab-chip[aria-pressed=true] { background: var(--cor-pdv); color: var(--cor-menu-texto); border-color: transparent; }
+  .aerp-pos-catalog-filters { position: relative; }
+  .lab-chips + select { position: absolute; width: 1px; height: 1px; min-height: 0; opacity: 0; pointer-events: none; clip-path: inset(50%); }
+
+  /* Venda ou Orçamento: o modo fica sempre à vista no alto do carrinho */
+  .lab-modo { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; margin-bottom: 18px; border-radius: 999px; background: var(--cor-recuo); border: 1px solid var(--cor-linha); }
+  .lab-modo::before { content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--cor-pdv); transition: transform .2s var(--lab-curva); }
+  .lab-modo button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; border: 0; background: transparent; border-radius: 999px; color: var(--cor-texto-2); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: color .2s; }
+  .lab-modo button[aria-pressed=true] { color: var(--cor-menu-texto); }
+  :is(.lab-modo, .lab-orcar, .lab-salvar-orcamento) svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .lab-orcamento-acoes { display: none; gap: 8px; }
+  .lab-orcamento-acoes p { margin: 0; text-align: center; font-size: 13px; color: var(--cor-texto-2); }
+  .lab-salvar-orcamento { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+  .aerp-cart .aerp-checkout-button, .aerp-button.lab-salvar-orcamento { min-height: 52px; font-size: 16px; }
+  .aerp-button.lab-orcar.lab-orcar { display: inline-flex; align-items: center; gap: 8px; background: var(--cor-selecao); color: var(--cor-link); border: 1px solid color-mix(in srgb, var(--cor-acao) 35%, transparent); font-weight: 700; min-height: 38px; padding: 0 16px; white-space: nowrap; }
+  .aerp-button.lab-orcar.lab-orcar:hover { background: color-mix(in srgb, var(--cor-acao) 14%, var(--cor-cartao)); }
+  .aerp-cart .aerp-pos-quote { display: none; }
+  :root[data-lab-pdv=orcamento] & {
+    .lab-modo::before { transform: translateX(100%); }
+    .aerp-cart :is(.aerp-checkout-button, .aerp-inline-warning) { display: none; }
+    .lab-orcamento-acoes { display: grid; }
+    .aerp-cart .aerp-cart-heading h2 { font-size: 0; }
+    .aerp-cart .aerp-cart-heading h2::after { content: "Novo orçamento"; font-size: 19px; }
+  }
+
+  &[data-workspace=pdv] {
+    .aerp-pos-navigation .aerp-nav-link { border-radius: 999px; }
+    .aerp-pos-navigation .aerp-nav-link.is-active.is-active.is-active { background: var(--cor-pdv) !important; color: var(--cor-menu-texto) !important; }
+    .aerp-pos-navigation .aerp-nav-link.is-active svg { color: inherit; }
+    .aerp-pos-session { border-radius: 999px; padding-inline: 20px 10px; box-shadow: var(--lab-sombra); border-color: transparent; }
+    .aerp-pos-search-box { border-radius: 999px; overflow: hidden; }
+    .aerp-pos-scan-input.aerp-pos-scan-input { border-radius: 50%; }
+    .aerp-pos-key-marker { border-radius: 999px; }
+    .aerp-product-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+    .aerp-product-grid .aerp-product-tile.aerp-product-tile { padding: 10px 10px 16px; border-radius: 20px; border-color: var(--lab-borda); box-shadow: var(--lab-sombra); transition: transform .2s var(--lab-curva), border-color .2s, background-color .2s; }
+    .aerp-product-grid .aerp-product-tile.aerp-product-tile:hover { transform: translateY(-2px); border-color: var(--cor-acao); }
+    .aerp-product-tile .aerp-product-content { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 6px; }
+    .aerp-product-tile .aerp-product-icon.aerp-product-icon { width: calc(100% + 12px); max-width: none; height: 132px; margin: 0 -6px 12px; border-radius: 14px; background: var(--cor-recuo); display: grid; place-items: center; overflow: hidden; }
+    .aerp-product-tile .aerp-product-icon img { width: 100%; height: 100%; object-fit: contain; padding: 8px; border: 0; }
+    .aerp-product-tile .aerp-product-icon svg { width: 34px; height: 34px; }
+    .aerp-product-tile .aerp-product-price { font-size: 18px; color: var(--cor-texto); letter-spacing: -.02em; }
+    .aerp-cart { border-radius: 24px; box-shadow: var(--lab-sombra); border-color: var(--lab-borda); }
+    .aerp-pos-customer-summary { border-radius: 14px; border: 0; }
+    .aerp-cart-more { border-radius: 20px; }
+    .aerp-cart .aerp-inline-warning { border-radius: 14px; }
+    @media (max-width: 800px) { .aerp-product-grid { grid-template-columns: 1fr 1fr; gap: 12px; } .aerp-product-tile .aerp-product-icon.aerp-product-icon { height: 104px; } }
+  }
+
+  /* 8. Acabamentos */
+  .aerp-function-trigger kbd { white-space: nowrap; flex: none; }
+  .aerp-home-hero > .aerp-home-intro { flex: none; }
+  @media (min-width: 1101px) {
+    .aerp-home.aerp-home-handoff { grid-template-rows: auto 1fr; }
+    .aerp-home-indicator-slot, .aerp-home-indicator-slot > .aerp-painel-section { display: flex; flex-direction: column; }
+    .aerp-home-indicator-slot > .aerp-painel-section, .aerp-home-indicator-slot .aerp-painel-kpis { flex: 1; }
+    .aerp-home-indicator-slot .aerp-painel-kpis { grid-auto-rows: 1fr; }
+    .aerp-home-indicator-slot .aerp-painel-section-head { flex-wrap: nowrap; }
+    .aerp-home-indicator-slot .aerp-painel-section-head > .aerp-muted { display: none; }
+    .aerp-home-indicator-slot .aerp-insights-options { margin-inline-start: auto; }
+    .lab-visao .aerp-painel-composition { align-items: stretch; }
+    .lab-visao .aerp-painel-composition > * { height: 100%; margin: 0; }
+  }
+  .aerp-home-handoff .aerp-painel-kpi.lab-receber { background: color-mix(in srgb, var(--cor-sucesso-fundo) 55%, var(--cor-cartao)) !important; }
+  .aerp-home-handoff .aerp-painel-kpi.lab-pagar { background: color-mix(in srgb, var(--cor-erro-fundo) 50%, var(--cor-cartao)) !important; }
+  .aerp-home-handoff .aerp-painel-kpi:is(.lab-receber, .lab-pagar) .aerp-painel-kpi-top svg { box-sizing: content-box; width: 18px; height: 18px; padding: 9px; border-radius: 50%; background: color-mix(in srgb, var(--cor-cartao) 75%, transparent); color: var(--cor-texto); margin: -6px -6px -10px auto; }
+  @media (min-width: 701px) {
+    .aerp-catalog-view { flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .aerp-catalog-view > * { flex: 1 0 100%; min-width: 0; }
+    .aerp-catalog-view > .aerp-stock-segment { flex: none; }
+    .aerp-catalog-view > .aerp-catalog-related { flex: 1; justify-content: flex-end; }
+    .lab-blocos.lab-blocos .aerp-product-miniature { position: relative; }
+    .lab-blocos.lab-blocos .aerp-product-miniature img { position: absolute; inset: 0; margin: 0; }
+    .lab-blocos.lab-blocos td:is([data-catalog-column=category], [data-catalog-column=sku]) { height: 24px; line-height: 24px; }
+    .lab-blocos.lab-blocos td:is([data-catalog-column=category], [data-catalog-column=sku]) :is(.aerp-inline-cell, .aerp-button.aerp-editable-cell) { min-height: 24px; height: 24px; }
+  }
+  :root:not([data-avante-theme=dark]) & :is(.aerp-product-miniature, .aerp-product-icon) img { mix-blend-mode: multiply; background: transparent; }
+
+  .aerp-home-handoff .aerp-painel-kpi { display: flex; flex-direction: column; }
+  .aerp-home-handoff .aerp-painel-kpi > div { margin-top: auto; width: 100%; }
+  @media (min-width: 1101px) {
+    .aerp-home-handoff .aerp-insights > :has(> .aerp-home-workspace) { height: calc(100% + 20px); }
+    .aerp-home-handoff .aerp-insights > .aerp-home-calendar { align-self: stretch; }
+  }
+  .aerp-main :is(.aerp-dashboard-cash, .aerp-card, .aerp-panel) .aerp-metric { padding: 16px; }
+  .aerp-main .aerp-metric :is(strong, .aerp-metric-value) { white-space: nowrap; font-size: clamp(17px, 1.55vw, 24px); }
+  .aerp-dashboard-cash .aerp-metric :is(strong, .aerp-metric-value) { font-size: 18px; }
+  .lab-blocos.lab-blocos tbody tr > td { min-height: 0 !important; }
+  /* Menu recolhido: a área aberta continua marcada */
+  @media (min-width: 1101px) { &.is-nav-open .aerp-sidebar-panel .aerp-nav-group.has-active > summary { background: var(--cor-menu-ativo); color: var(--cor-menu-ativo-texto); } &.is-nav-open .aerp-sidebar-panel .aerp-nav-group.has-active > summary svg { color: inherit; opacity: 1; } }
+  /* Abas que não cabem inteiras não aparecem pela metade */
+  .lab-abas { flex-wrap: wrap; height: 42px; }
+  :root[data-avante-theme=dark] & .aerp-home-handoff .aerp-painel-kpi:is(.lab-receber, .lab-pagar, .is-ink) { background: var(--cor-cartao) !important; }
+  :root[data-avante-theme=dark] & .aerp-painel-kpi.lab-receber .aerp-painel-kpi-top svg { background: var(--cor-selecao); color: var(--cor-texto); }
+  :root[data-avante-theme=dark] & .aerp-painel-kpi.lab-pagar .aerp-painel-kpi-top svg { background: var(--cor-selecao); color: var(--cor-texto); }
+  :root[data-avante-theme=dark] & .aerp-painel-kpi.is-ink .aerp-painel-kpi-top svg { background: var(--cor-selecao); color: var(--cor-texto); }
+
+  /* Com a Hera aberta sobra menos largura: o Painel empilha */
+  @media (min-width: 1101px) {
+    &.has-assistant .aerp-home-handoff.aerp-home-handoff.aerp-home-handoff {
+      grid-template-rows: none;
+      &, & .aerp-insights, & .aerp-painel-view { & > * { grid-column: 1 / -1 !important; grid-row: auto !important; } }
+      .aerp-home-indicator-slot .aerp-painel-section-head { flex-wrap: wrap; }
+      .aerp-painel-kpi { min-height: 160px; }
+    }
+  }
+  /* PDV: Vendas e Orçamentos como abas fixas */
+  .aerp-pos-navigation .aerp-nav-group { display: contents; }
+  .aerp-pos-navigation .aerp-nav-group > summary { display: none !important; }
+  .aerp-pos-navigation .aerp-nav-group::details-content { display: contents; }
+  .aerp-pos-navigation .aerp-nav-group > .aerp-nav-children { display: flex !important; flex-direction: row; align-items: center; gap: 4px; padding: 0; margin: 0; border: 0; height: auto; overflow: visible; }
+  .aerp-pos-navigation .aerp-nav-link { width: auto; white-space: nowrap; font-size: 14px; flex: none; }
+  .aerp-pos-navigation .aerp-nav-link svg { display: none; }
+  @media (min-width: 801px) { .aerp-pos-navigation .aerp-nav-link { min-height: 42px; padding: 0 13px !important; } .aerp-pos-navigation, .aerp-pos-navigation > * { gap: 4px; } }
+
+  @media (max-width: 800px) {
+    &[data-workspace=pdv] .aerp-topbar { row-gap: 8px; }
+    &[data-workspace=pdv] .aerp-pos-navigation { overflow-x: auto; scrollbar-width: none; }
+    &[data-workspace=pdv] .aerp-pos-navigation .aerp-nav-link { min-height: 36px; padding: 0 12px !important; font-size: 13px; }
+    .aerp-home-handoff .aerp-painel-kpi { padding: 16px; min-height: 150px; }
+    .aerp-home-handoff .aerp-painel-kpi .aerp-painel-value { font-size: clamp(19px, 5.6vw, 26px); }
+    .aerp-home-handoff .aerp-home-workspace { padding: 16px !important; }
+    .aerp-home-handoff .aerp-home-routines { display: grid !important; grid-template-columns: 1fr 1fr; }
+    .aerp-home-handoff .aerp-home-routines .aerp-home-routine.aerp-home-routine { padding-right: 10px !important; justify-content: flex-start; font-size: 13px; }
+  }
+
+  /* 9. Início do Painel: faixa de boas-vindas, atalhos em linha e quatro números lado a lado */
+  .aerp-home-handoff.aerp-home-handoff.aerp-home-handoff {
+    > .aerp-home-hero { position: relative; isolation: isolate; overflow: hidden !important; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; min-height: 164px; padding: 32px 40px !important; border-radius: 24px !important; background: var(--cor-menu) !important; color: var(--cor-menu-texto) !important; }
+    > .aerp-home-hero::before, > .aerp-home-hero::after { content: "" !important; display: block !important; position: absolute; z-index: -1; pointer-events: none; border: 0; border-radius: 0; opacity: 1; transform: none; inset: auto; }
+    > .aerp-home-hero::before { width: 360px; height: 288px; right: -70px; top: -40px; background: var(--cor-menu-passar) !important; mask: url(brand/avante-v3-mark.svg) center / contain no-repeat; }
+    > .aerp-home-hero::after { width: 360px; height: 288px; right: 150px; top: 34px; background: var(--cor-menu-desenho) !important; mask: url(brand/avante-linhas.svg) center / contain no-repeat; }
+    .aerp-home-hero .aerp-home-intro { flex: 1 1 420px; min-width: 0; width: auto; }
+    .aerp-home-hero .aerp-greeting-title { color: var(--cor-menu-texto) !important; font-size: clamp(24px, 2.2vw, 34px) !important; }
+    .aerp-home-hero :is(.aerp-painel-greet, .aerp-painel-period-meta, .aerp-painel-period-meta *) { color: var(--cor-menu-texto-2) !important; }
+    .aerp-home-hero .aerp-home-hero-actions { flex: none; width: auto; margin: 0; padding: 0; }
+    .aerp-home-hero .aerp-segmented.aerp-segmented { background: var(--cor-pdv) !important; border-color: transparent !important; }
+    .aerp-home-hero .aerp-segmented-option { color: var(--cor-menu-texto-2) !important; background: transparent !important; }
+    .aerp-home-hero .aerp-segmented-thumb { background: var(--cor-menu-ativo) !important; }
+    .aerp-home-hero .aerp-segmented-option[aria-pressed=true] { color: var(--cor-menu-ativo-texto) !important; }
+    .aerp-home-hero .aerp-segmented-option:focus-visible { outline-color: var(--cor-menu-texto) !important; }
+
+    .aerp-home-workspace.aerp-home-workspace { padding: 20px 24px 24px !important; border-radius: 24px !important; }
+    .aerp-home-routine-block > header { margin-bottom: 14px; align-items: center; }
+    .aerp-home-workspace .aerp-home-routine-block > header h2 { font-size: 18px; }
+    .aerp-home-routines.aerp-home-routines { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 12px; }
+    .aerp-home-routines .aerp-home-routine.aerp-home-routine.aerp-home-routine { width: 100%; min-width: 0; height: auto; min-height: 112px; padding: 14px 8px !important; border-radius: 20px; display: flex; flex-direction: column !important; align-items: center; justify-content: center; gap: 10px; font-size: 15px; text-align: center; }
+    .aerp-home-routine .aerp-button-content { flex-direction: column !important; gap: 10px; }
+    .aerp-home-routine.aerp-home-routine > span:not(.aerp-cue) { flex: none; width: 100%; line-height: 1.25; }
+    .aerp-home-routine.aerp-home-routine .aerp-cue { width: 44px; height: 44px; border-radius: 28%; }
+    .aerp-home-routine.aerp-home-routine .aerp-cue svg { width: 24px; height: 24px; }
+
+    .aerp-home-indicator-slot .aerp-painel-section-head > .aerp-muted { display: block; margin: 0 auto; }
+    .aerp-home-indicator-slot .aerp-insights-options { margin-inline-start: 0; }
+    @media (min-width: 1101px) {
+      grid-template-rows: none;
+      > .aerp-home-hero { grid-column: 1 / -1; grid-row: auto; }
+      .aerp-insights > :has(> .aerp-home-workspace) { grid-column: 1 / -1; grid-row: auto; margin-top: 0; height: auto; }
+      .aerp-insights > .aerp-home-indicator-slot { grid-column: 1 / -1; grid-row: auto; margin-top: -8px; }
+      .aerp-home-indicator-slot .aerp-painel-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+      .aerp-painel-kpi { min-height: 188px; }
+    }
+    @media (min-width: 1101px) and (max-width: 1320px) { .aerp-home-indicator-slot .aerp-painel-kpis { gap: 12px !important; } .aerp-painel-kpi { padding: 18px 16px; } .aerp-painel-kpi .aerp-painel-value { font-size: 26px; } }
+    @media (max-width: 800px) {
+      > .aerp-home-hero { padding: 24px 20px !important; min-height: 0; }
+      .aerp-home-hero .aerp-home-intro { flex-basis: 100%; }
+      .aerp-home-hero .aerp-home-hero-actions { width: 100%; }
+      > .aerp-home-hero::before { right: -170px; }
+      > .aerp-home-hero::after { display: none !important; }
+      .aerp-home-workspace.aerp-home-workspace { padding: 16px !important; }
+      .aerp-home-routines.aerp-home-routines { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+      .aerp-home-routines .aerp-home-routine.aerp-home-routine.aerp-home-routine { min-height: 100px; font-size: 13px; padding: 10px 6px !important; }
+      .aerp-home-indicator-slot .aerp-painel-section-head > .aerp-muted { margin: 0; }
+    }
+  }
+  @media (min-width: 1101px) { &.has-assistant .aerp-home-handoff.aerp-home-handoff.aerp-home-handoff { .aerp-home-indicator-slot .aerp-painel-kpis { grid-template-columns: 1fr 1fr !important; } > .aerp-home-hero::after { display: none !important; } .aerp-home-routines.aerp-home-routines { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); } } }
+
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+}

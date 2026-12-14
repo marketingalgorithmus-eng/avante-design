@@ -1,0 +1,62 @@
+/* Avante app catalogue: quiet surfaces, fixed local artwork and bounded pointer motion. */
+#aerp-app .aerp-market { display:grid; gap:22px; max-width:1260px; width:100%; margin-inline:auto; }
+#aerp-app .aerp-market-banner { min-width:0; margin:0; }
+#aerp-app .aerp-market-artwork { position:relative; isolation:isolate; aspect-ratio:6/1; min-height:76px; max-height:180px; overflow:hidden; border-radius:22px 22px 0 0; background:var(--cor-acao); }
+#aerp-app .aerp-market-artwork img { display:block; width:100%; max-width:none; height:100%; object-fit:cover; object-position:50% 50%; transform:translate3d(var(--aerp-art-x,0px),var(--aerp-art-y,0px),0) scale(1.055); transition:transform .34s var(--av-ease); }
+#aerp-app .aerp-market-artwork::after { content:""; position:absolute; pointer-events:none; inset:auto -1px -1px; height:15%; max-height:22px; background:var(--av-canvas); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); mask-image:linear-gradient(transparent,#000 75%); -webkit-mask-image:linear-gradient(transparent,#000 75%); }
+#aerp-app .aerp-market-banner figcaption { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:-3px; padding:12px 2px 0; color:var(--av-muted); font-size:11px; line-height:1.5; }
+#aerp-app .aerp-market-banner figcaption span { display:inline-flex; gap:6px; align-items:center; }
+#aerp-app .aerp-market-banner figcaption svg { width:13px; height:13px; }
+#aerp-app .aerp-market-shelf { display:flex; align-items:center; gap:9px; padding:9px 0 0; }
+#aerp-app .aerp-market-shelf>svg { width:17px; height:17px; color:var(--av-blue-text); }
+#aerp-app .aerp-market-shelf h2 { margin:0; font-size:16px; font-weight:700; letter-spacing:-.015em; }
+#aerp-app .aerp-market-shelf small { margin-left:auto; color:var(--av-muted); font-size:11px; }
+#aerp-app .aerp-market-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:stretch; }
+#aerp-app .aerp-connectors .aerp-market-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#aerp-app .aerp-service-card,#aerp-app .aerp-extension-card { display:flex; flex-direction:column; min-width:0; gap:10px; padding:20px; border:1px solid var(--av-line); border-radius:18px; background:var(--av-card); transition:transform .18s var(--av-ease),border-color .18s var(--av-ease); }
+#aerp-app .aerp-service-card header,#aerp-app .aerp-extension-card header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; }
+#aerp-app .aerp-service-mark { display:grid; flex:none; place-items:center; width:48px; height:48px; background:var(--cor-cartao); border:1px solid var(--cor-linha); border-radius:13px; }
+#aerp-app .aerp-service-mark img { width:34px!important; max-width:34px!important; height:34px!important; object-fit:contain; }
+#aerp-app .aerp-service-mark.brand-stripe img { filter:invert(39%) sepia(93%) saturate(3096%) hue-rotate(230deg) brightness(97%); }
+#aerp-app .aerp-service-mark.brand-infinitepay img { object-fit:cover; object-position:left; }
+#aerp-app .aerp-market-status { display:inline-flex; align-items:center; gap:4px; color:var(--av-muted); font-size:10px; font-weight:500; line-height:1.4; }
+#aerp-app .aerp-market-status svg { flex:none; width:12px; height:12px; }
+#aerp-app .aerp-market-status.is-connected { color:var(--av-calendar-in); }
+#aerp-app .aerp-service-card h3,#aerp-app .aerp-extension-card h3 { font-size:16px; font-weight:700; line-height:1.3; letter-spacing:-.02em; margin:0; }
+#aerp-app .aerp-service-card p,#aerp-app .aerp-extension-card p { font-size:12px; line-height:1.6; color:var(--av-muted); margin:0; }
+#aerp-app .aerp-market-detail { display:flex; align-items:center; gap:5px; color:var(--av-muted); font-size:10px; line-height:1.5; }
+#aerp-app .aerp-market-detail svg { flex:none; width:12px; height:12px; }
+#aerp-app .aerp-market-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:9px; }
+#aerp-app .aerp-market-controls button { min-height:34px; padding:7px 12px; font-size:11px; box-shadow:none; }
+#aerp-app button.aerp-market-secondary { color:var(--av-blue-text); background:var(--av-blue-soft); border:1px solid transparent; box-shadow:none; }
+#aerp-app button.aerp-market-link { display:inline-flex; align-items:center; justify-content:center; gap:7px; width:fit-content; font-size:12px; padding:6px 0; color:var(--av-blue-text); background:transparent; border:0; box-shadow:none; }
+#aerp-app .aerp-market-tag { color:var(--av-muted); font-weight:600; font-size:10px; letter-spacing:.025em; }
+#aerp-app .aerp-extension-mark { display:grid; place-items:center; flex:none; width:48px; height:48px; border-radius:13px; color:var(--extension-color,var(--av-blue)); background:color-mix(in srgb,var(--extension-color,var(--av-blue)) 9%,var(--av-card)); }
+#aerp-app .aerp-extension-mark svg { width:23px; height:23px; }
+#aerp-app .extension-violet { --extension-color:var(--av-indigo); }
+#aerp-app .extension-blue { --extension-color:var(--av-blue); }
+#aerp-app .extension-teal { --extension-color:var(--av-calendar-in); }
+#aerp-app .extension-amber { --extension-color:var(--av-calendar-both); }
+#aerp-app .extension-rose { --extension-color:var(--av-error); }
+#aerp-app .aerp-extension-confirm { display:flex; align-items:center; gap:12px; padding:18px; border-radius:16px; color:var(--extension-color,var(--av-blue)); background:color-mix(in srgb,var(--extension-color,var(--av-blue)) 8%,var(--av-card)); }
+#aerp-app .aerp-market-note { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:16px 0; border-top:1px solid var(--av-line); }
+#aerp-app .aerp-market-note>svg { width:17px; height:17px; flex:none; color:var(--av-muted); }
+#aerp-app .aerp-market-note p { margin:2px 0; color:var(--av-muted); font-size:11px; line-height:1.5; }
+#aerp-app .aerp-market-note strong { font-size:12px; font-weight:600; }
+#aerp-app .aerp-market-note button { margin-left:auto; flex:none; min-height:34px; font-size:11px; }
+@media(hover:hover) { #aerp-app .aerp-service-card:hover,#aerp-app .aerp-extension-card:hover { transform:translateY(-2px); border-color:color-mix(in srgb,var(--av-blue) 22%,var(--av-line)); } }
+@media(min-width:1200px) { #aerp-app .aerp-extensions .aerp-market-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:1199px) { #aerp-app .aerp-connectors .aerp-market-grid,#aerp-app .aerp-market-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:620px) { #aerp-app .aerp-market { gap:18px; } #aerp-app .aerp-market-grid,#aerp-app .aerp-connectors .aerp-market-grid { grid-template-columns:1fr; } #aerp-app .aerp-market-shelf small { font-size:10px; } #aerp-app .aerp-service-card,#aerp-app .aerp-extension-card { padding:18px; } #aerp-app .aerp-market-artwork { border-radius:15px 15px 0 0; aspect-ratio:3.7/1; } #aerp-app .aerp-market-artwork img { transform:none; } #aerp-app .aerp-market-note button { margin-left:0; } }
+@media(hover:none),(pointer:coarse) { #aerp-app .aerp-market-artwork img { transform:none; transition:none; } }
+@media(prefers-reduced-motion:reduce) { #aerp-app .aerp-service-card,#aerp-app .aerp-extension-card { transition:none; transform:none; } #aerp-app .aerp-market-artwork img { transform:none; transition:none; } }
+
+#aerp-app .aerp-market-banner { width:100%; animation:aerp-store-enter .48s var(--av-ease) both; }
+#aerp-app .aerp-market-artwork { width:100%; }
+#aerp-app .aerp-market-grid>article { animation:aerp-store-enter .36s var(--av-ease) backwards; }
+#aerp-app .aerp-market-grid>article:nth-child(2) { animation-delay:50ms; }
+#aerp-app .aerp-market-grid>article:nth-child(3) { animation-delay:100ms; }
+#aerp-app .aerp-market-grid>article:nth-child(4) { animation-delay:150ms; }
+#aerp-app .aerp-market-grid>article:nth-child(5) { animation-delay:200ms; }
+@keyframes aerp-store-enter { from { opacity:.25; transform:translate3d(0,9px,0); } to { opacity:1; transform:none; } }
+@media(prefers-reduced-motion:reduce) { #aerp-app .aerp-market-banner,#aerp-app .aerp-market-grid>article { animation:none; } }

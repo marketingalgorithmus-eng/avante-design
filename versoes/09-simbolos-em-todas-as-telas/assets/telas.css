@@ -1,0 +1,170 @@
+/* Avante Lab: cara de cada tela. Cores sólidas por assunto (ficam em paleta-avante.css), formas geométricas e linhas da logo. */
+html:root {
+  [data-lab-cor=azul] { --tom: var(--fin-azul); --tom-linha: var(--fin-azul-linha); --tom-forte: var(--fin-azul-forte); }
+  [data-lab-cor=verde] { --tom: var(--fin-verde); --tom-linha: var(--fin-verde-linha); --tom-forte: var(--fin-verde-forte); }
+  [data-lab-cor=coral] { --tom: var(--fin-coral); --tom-linha: var(--fin-coral-linha); --tom-forte: var(--fin-coral-forte); }
+  [data-lab-cor=ambar] { --tom: var(--fin-ambar); --tom-linha: var(--fin-ambar-linha); --tom-forte: var(--fin-ambar-forte); }
+  [data-lab-cor=violeta] { --tom: var(--fin-violeta); --tom-linha: var(--fin-violeta-linha); --tom-forte: var(--fin-violeta-forte); }
+
+  /* Símbolo: quadro claro, bloco da logo ao fundo e traço em duas cores */
+  .lab-ico { display: block; flex: none; width: 36px; height: 36px; border-radius: 28%; background: var(--tom); overflow: hidden; }
+  .lab-ico svg { display: block; width: 100% !important; height: 100% !important; margin: 0; fill: none; stroke: var(--cor-texto); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .lab-ico path { vector-effect: non-scaling-stroke; }
+  .lab-ico .t0 { fill: var(--tom-linha); stroke: none; opacity: .55; }
+  .lab-ico .t2 { stroke: var(--tom-forte); }
+}
+html[data-lab-tela]:not(#x#x#x) #aerp-app#aerp-app .aerp-main {
+  /* Faixa do título: círculo e linhas da logo */
+  .aerp-page-head { position: relative; isolation: isolate; overflow: hidden; background: var(--tom); border: 1px solid var(--tom-linha); border-radius: 24px; padding: 20px 24px; min-height: 104px; align-items: center; margin-bottom: 20px; }
+  .aerp-page-head::before { content: ""; position: absolute; z-index: -1; right: 12%; top: -150px; width: 300px; height: 300px; border-radius: 50%; background: var(--tom-linha); opacity: .38; }
+  .aerp-page-head::after { content: ""; position: absolute; z-index: -1; right: -26px; bottom: -34px; width: 250px; height: 200px; background: var(--tom-forte); opacity: .3; mask: url(brand/avante-linhas.svg) center / contain no-repeat; pointer-events: none; }
+  .aerp-page-head h1 { display: grid; grid-template: auto auto / auto 1fr; column-gap: 18px; align-items: center; align-content: center; margin: 0; }
+  .aerp-page-head h1 > .lab-ico { grid-row: 1 / 3; width: 60px; height: 60px; background: var(--cor-cartao); }
+  .aerp-page-head h1::after { content: attr(data-lab-frase); grid-column: 2; align-self: start; font-size: 14px; font-weight: 500; line-height: 1.4; letter-spacing: 0; color: var(--cor-texto-2); margin-top: 3px; }
+
+  /* Indicadores no desenho do Radar: símbolo e nome em cima, número embaixo, linhas no canto */
+  .lab-cartao { position: relative; isolation: isolate; overflow: hidden; background: var(--tom) !important; border: 1px solid var(--tom-linha) !important; border-radius: 20px; color: var(--cor-texto) !important; padding: 16px 18px; box-shadow: none !important; min-height: 112px; }
+  .lab-cartao:not(.aerp-finance-metric-link), .aerp-finance-metric-link .aerp-finance-metric-content { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; justify-items: start; gap: 8px 10px; text-align: start; }
+  .lab-cartao .lab-ico { background: var(--cor-cartao); margin: 0; }
+  .lab-cartao :is(.aerp-finance-label, .aerp-loan-metric-label, .aerp-report-metric-label), .lab-cartao > span:not(.lab-ico) { color: var(--cor-texto-2) !important; font-size: 13px; font-weight: 600; margin: 0; }
+  .lab-cartao .aerp-report-metric-label > span { color: inherit; }
+  .lab-cartao :is(strong, .aerp-loan-figure), .lab-cartao .aerp-finance-metric-destination, .lab-cartao .aerp-metric-comparison { grid-column: 1 / -1; margin: 0; color: var(--cor-texto) !important; }
+  .lab-cartao :is(.aerp-finance-metric-destination, .aerp-metric-comparison) { color: var(--cor-texto-2) !important; justify-self: stretch; }
+  .lab-cartao::before { content: none !important; }
+  .lab-cartao::after { content: "" !important; display: block; position: absolute; z-index: -1; inset: auto -26px -16px auto; width: 130px; height: 104px; background: var(--tom-forte); opacity: .22; mask: url(brand/avante-linhas.svg) center / contain no-repeat; border: 0; pointer-events: none; }
+  :is(.aerp-loan-metric .aerp-loan-metric-label, .aerp-movement-current) > svg { display: none; }
+  .aerp-dashboard-cash .lab-cartao { padding: 14px; }
+  .aerp-dashboard-cash .lab-cartao .lab-ico { width: 32px; height: 32px; }
+  .aerp-sales-summary { background: transparent; border: 0; box-shadow: none; padding: 0; gap: 14px; overflow: visible; }
+  .aerp-sales-metrics { gap: 14px; }
+  .aerp-automation-stat { background: var(--tom) !important; border: 1px solid var(--tom-linha) !important; }
+  .aerp-automation-stat > svg.lab-traco { background: var(--cor-cartao) !important; }
+  .aerp-automation-stat > svg .t2 { stroke: var(--tom-forte); }
+
+  /* Agenda */
+  .aerp-dashboard-due { background: var(--tom) !important; border: 1px solid var(--tom-linha); }
+  .aerp-dashboard-due > header { display: flex; align-items: center; gap: 4px; }
+  .aerp-dashboard-due > header > .lab-ico { width: 42px; height: 42px; background: var(--cor-cartao); }
+  .aerp-dashboard-due > header .aerp-dashboard-due-total { flex: 1; background: transparent; }
+  .aerp-dashboard-due .aerp-dashboard-due-total span > svg { display: none; }
+
+  /* Títulos dos blocos */
+  .aerp-view :is(h2, h3, .aerp-reconcile-columns > span):has(> .lab-ico) { display: flex; align-items: center; gap: 10px; }
+  .aerp-view :is(h2, h3, .aerp-reconcile-columns > span):has(> .lab-ico) > svg { display: none; }
+  .aerp-view :is(h2, h3, .aerp-reconcile-columns > span) > .lab-ico { width: 34px; height: 34px; }
+  :is(.aerp-dashboard-agenda, .aerp-dashboard-cash) h2 { margin-bottom: 12px; }
+  :is(.aerp-finance-filters, .aerp-finance-period, .aerp-bank-filters, .aerp-movement-filters, .aerp-loss-filters, .aerp-mpm-controls, .aerp-report-builder, .aerp-recipes-filters) { background: var(--fin-azul); border-color: var(--fin-azul-linha); }
+  :is(.aerp-finance-period, .aerp-bank-filters, .aerp-recipes-filters) { padding: 14px 16px; border: 1px solid var(--fin-azul-linha); border-radius: 20px; height: auto; }
+  .aerp-finance-overview > .aerp-finance-filters { margin-bottom: 0; }
+  .aerp-finance-overview .aerp-async-result { margin-top: -8px; }
+  .aerp-finance-overview .aerp-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+  .aerp-movement-heading { margin-bottom: 10px; }
+  .aerp-account-balance { background: var(--fin-azul); border-color: var(--fin-azul-linha); }
+  .aerp-account-balance.is-balance-zero { background: var(--cor-recuo); border-color: var(--cor-linha); }
+
+  /* Peças com símbolo do assunto */
+  :is(.aerp-home-disclosure-icon, .aerp-movement-dot, .aerp-operation-symbol, .aerp-consortium-card-icon, .aerp-contract-folder):has(> .lab-ico) { display: block !important; background: none !important; border: 0; box-shadow: none; padding: 0; margin: 0; width: 42px !important; height: 42px !important; }
+  :is(.aerp-home-disclosure-icon, .aerp-movement-dot, .aerp-operation-symbol, .aerp-consortium-card-icon, .aerp-contract-folder) > .lab-ico { width: 100%; height: 100%; }
+  :is(.aerp-home-disclosure-icon, .aerp-movement-dot, .aerp-operation-symbol, .aerp-consortium-card-icon, .aerp-contract-folder):has(> .lab-ico) > :not(.lab-ico) { display: none !important; }
+  .aerp-home-disclosure > summary { column-gap: 14px; }
+  .aerp-movement-item { column-gap: 12px; }
+  .aerp-finance-tree-group > summary strong { display: flex; align-items: center; gap: 12px; }
+  .aerp-asset-scene { position: relative; isolation: isolate; background: var(--tom) !important; display: grid !important; place-items: center; overflow: hidden; }
+  .aerp-asset-scene > :not(.lab-ico), .aerp-asset-scene::after { display: none !important; }
+  .aerp-asset-scene::before { content: "" !important; display: block !important; position: absolute; inset: auto auto -120px 50%; width: 240px; height: 240px; border-radius: 50%; background: var(--tom-linha); opacity: .5; z-index: -1; }
+  .aerp-asset-scene > .lab-ico { width: 72px; height: 72px; background: var(--cor-cartao); }
+
+  /* Cartões soltos: linhas da logo no canto, como no Radar */
+  :is(.aerp-investment-tile, .aerp-consortium-card, .aerp-loan-tile, .aerp-report-favorite-card, .aerp-extension-card, .aerp-automation-template, .aerp-empty, .aerp-production-empty, .aerp-settings-card) { position: relative; isolation: isolate; overflow: hidden; }
+  :is(.aerp-investment-tile, .aerp-consortium-card, .aerp-loan-tile, .aerp-report-favorite-card, .aerp-extension-card, .aerp-automation-template, .aerp-empty, .aerp-production-empty, .aerp-settings-card)::after { content: ""; display: block; position: absolute; z-index: -1; inset: auto -30px -18px auto; width: 150px; height: 120px; border: 0; background: var(--tom-forte, var(--cor-texto-2)); opacity: .16; mask: url(brand/avante-linhas.svg) center / contain no-repeat; pointer-events: none; }
+  :is(.aerp-empty, .aerp-production-empty)::after { width: 300px; height: 240px; right: -50px; bottom: -40px; }
+  :is(.aerp-empty, .aerp-production-empty)::before { content: ""; position: absolute; z-index: -1; left: -90px; top: -110px; width: 260px; height: 260px; border-radius: 50%; background: var(--tom); opacity: .6; }
+  .aerp-report-favorite-card .aerp-report-template { background: transparent !important; }
+  :is(.aerp-report-favorite-card, .aerp-report-area) .aerp-cue { background: var(--tom) !important; }
+  :is(.aerp-report-favorite-card, .aerp-report-area) .aerp-cue .t2 { stroke: var(--tom-forte); }
+
+  /* Cabeçalhos internos que repetiam o título da tela */
+  .aerp-recipes-heading, .aerp-team-intro, .aerp-market-heading, .aerp-workbench-header :is(.aerp-workbench-emblem, .aerp-workbench-copy), .aerp-loss-heading > div { display: none !important; }
+  .aerp-workbench-header { display: flex !important; align-items: center; justify-content: space-between; min-height: 0; padding: 14px 18px; }
+  .aerp-workbench-header::before, .aerp-workbench-header::after { display: none; }
+  .aerp-loss-heading { justify-content: flex-end; background: transparent; border: 0; box-shadow: none; padding: 0; min-height: 0; }
+
+  /* Tabelas */
+  .aerp-table-wrap:not(.aerp-products-table) th { background: var(--tom) !important; }
+  td > .lab-ico { display: none; }
+}
+@media (min-width: 801px) {
+  html[data-lab-tela]:not(#x#x#x) #aerp-app#aerp-app .aerp-main .aerp-table-wrap td:has(> .lab-ico) { position: relative; padding-inline-start: 66px !important; height: 60px; }
+  html[data-lab-tela]:not(#x#x#x) #aerp-app#aerp-app .aerp-main .aerp-table-wrap td > .lab-ico { display: block; position: absolute; left: 18px; top: 50%; translate: 0 -50%; }
+}
+@media (min-width: 1200px) {
+  html[data-lab-tela]:not(#x#x#x) #aerp-app#aerp-app .aerp-main {
+    .aerp-overview-pair { align-items: stretch; }
+    .aerp-overview-pair > .aerp-account-balances { height: auto; align-self: stretch; }
+    .aerp-overview-pair .aerp-account-balance-grid { grid-template-columns: 1fr; }
+  }
+}
+@media (max-width: 800px) {
+  html[data-lab-tela]:not(#x#x#x) #aerp-app#aerp-app .aerp-main {
+    .aerp-page-head { padding: 16px; }
+    .aerp-page-head h1 { column-gap: 12px; }
+    .aerp-page-head h1 > .lab-ico { width: 50px; height: 50px; }
+    .aerp-page-head h1::after { font-size: 13px; }
+    .aerp-page-head::after { width: 170px; height: 136px; }
+    .lab-cartao { padding: 14px; }
+    .lab-cartao .lab-ico { width: 32px; height: 32px; }
+    .aerp-movement-stats .lab-cartao:not(#y) { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+    .aerp-loan-tabs .aerp-segmented-option { font-size: 12px; padding-inline: 4px; }
+    .aerp-workbench-header { flex-wrap: wrap; gap: 14px; }
+  }
+}
+
+/* Cartão da empresa */
+html:root:not(#x#x#x) #aerp-app#aerp-app {
+  .aerp-button.aerp-instrument-tile.is-card-preview { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 20px; padding: 0; height: auto; min-height: 0; aspect-ratio: auto; overflow: visible; max-width: 400px; align-self: start; }
+  .aerp-card-preview { position: relative; isolation: isolate; display: grid; grid-template: auto 1fr auto auto / minmax(0, 1fr) auto; gap: 0; height: auto; min-height: 0; padding: 0; background: transparent !important; overflow: visible; text-align: start; color: var(--cartao-texto); }
+  .aerp-card-preview::before, .aerp-card-preview::after { display: none; }
+  .lab-cartao-fundo { grid-area: 1 / 1 / 4 / 3; z-index: -1; width: 100%; height: 100%; min-height: 218px; border-radius: 20px; display: block; box-shadow: 0 10px 24px var(--cor-sombra); transition: box-shadow .2s ease-out; }
+  .lab-cartao-fundo .f0 { fill: var(--cartao-fundo); }
+  .lab-cartao-fundo .f1 { fill: var(--cartao-circulo); }
+  .lab-cartao-fundo .f2 { fill: var(--cartao-corte); }
+  .lab-cartao-fundo .f3 { fill: var(--cartao-cruza); }
+  .aerp-card-preview :is(.aerp-card-preview-top, .aerp-card-network) { display: contents; }
+  .lab-cartao-marca { grid-area: 1 / 1; display: flex; align-items: center; gap: 1px; padding: 22px 0 0 24px; }
+  .lab-cartao-marca svg { width: 28px; height: 23px; fill: var(--cartao-texto); }
+  .lab-cartao-marca .m2 { fill: var(--azul-300); }
+  .lab-cartao-marca b { font-size: 24px; line-height: 1; font-weight: 700; letter-spacing: -.03em; color: var(--cartao-texto); }
+  .aerp-card-preview .aerp-card-contactless { grid-area: 1 / 2; justify-self: end; margin: 24px 26px 0 0; color: var(--cartao-texto); }
+  .aerp-card-preview .aerp-card-chip { grid-area: 2 / 1; align-self: center; margin: 14px 0 14px 24px; width: 46px; height: 35px; border-radius: 8px; background: var(--cartao-chip); border: 0; box-shadow: none; }
+  .aerp-card-preview .aerp-card-chip::before, .aerp-card-preview .aerp-card-chip::after { border-color: var(--cartao-chip-linha); }
+  .aerp-card-preview .aerp-instrument-brand { grid-area: 2 / 2; align-self: center; justify-self: end; margin-right: 24px; border-radius: 8px; }
+  .aerp-card-preview > strong { grid-area: 3 / 1; align-self: end; margin: 0; padding: 0 8px 20px 24px; font-size: 16px; line-height: 1.3; letter-spacing: 0; color: var(--cartao-texto); display: block; }
+  .aerp-card-preview > strong::before { content: "TITULAR"; display: block; font: 600 11px/1.5 ui-monospace, Consolas, monospace; letter-spacing: .1em; color: var(--cartao-texto-2); }
+  .aerp-card-preview .aerp-card-preview-number { grid-area: 3 / 2; align-self: end; justify-self: end; padding: 0 24px 19px 0; font: 500 18px/1.3 ui-monospace, Consolas, monospace; letter-spacing: .06em; color: var(--cartao-texto); white-space: nowrap; display: flex; align-items: center; }
+  .aerp-card-preview-number > span { width: 4.4ch; overflow: hidden; white-space: nowrap; margin-right: 10px; }
+  .aerp-card-preview .aerp-card-preview-cycle { grid-area: 4 / 1 / 5 / 3; display: flex; align-items: center; gap: 20px; padding: 14px 6px 4px; color: var(--cor-texto-2); }
+  .aerp-card-preview .aerp-card-preview-cycle > span { color: var(--cor-texto-2); }
+  .aerp-card-preview .aerp-card-preview-cycle strong { color: var(--cor-texto); }
+  .aerp-card-preview .aerp-card-preview-cycle > .aerp-instrument-open { color: var(--cor-link); font-weight: 600; font-size: 13px; margin-left: auto; }
+  .aerp-card-preview-company { grid-area: 4 / 1 / 5 / 3; padding-top: 12px; color: var(--cor-texto-2); }
+  @media (hover: hover) { .aerp-instrument-tile.is-card-preview:hover .lab-cartao-fundo { box-shadow: 0 14px 28px var(--cor-sombra); } }
+}
+html:root:not(#x#x#x) #aerp-app#aerp-app .aerp-card-preview .aerp-instrument-brand:has(img) { font-size: 0; gap: 0; padding: 6px 10px; }
+html[data-lab-tela]:not(#x#x#x) #aerp-app#aerp-app .aerp-main .aerp-sales-metric strong { white-space: nowrap; font-size: 24px; }
+@media (min-width: 801px) {
+  html[data-lab-tela]:not(#x#x#x) #aerp-app#aerp-app .aerp-main .aerp-loss-page { position: relative; }
+  html[data-lab-tela]:not(#x#x#x) #aerp-app#aerp-app .aerp-main .aerp-loss-heading { position: absolute; right: 0; top: 0; z-index: 1; margin: 0; }
+  html[data-lab-tela]:not(#x#x#x) #aerp-app#aerp-app .aerp-main .aerp-loss-shortcuts { margin-top: 0; min-height: 38px; align-items: center; }
+}
+
+/* Acertos finos */
+html:root:not(#x#x#x) #aerp-app#aerp-app .aerp-instrument-hero.is-card .aerp-card-preview { border: 0; box-shadow: none; }
+html:root:not(#x#x#x) #aerp-app#aerp-app .aerp-card-face { background: var(--cartao-fundo); }
+html[data-lab-tela]:not(#x#x#x) #aerp-app#aerp-app .aerp-main {
+  .aerp-dashboard-cash .lab-cartao::after { width: 96px; height: 77px; opacity: .13; }
+  .aerp-dashboard-due > header { gap: 12px; }
+  .aerp-market-shelf:has(h2 > .lab-ico) > svg { display: none; }
+  .aerp-register-tile:has(> .aerp-register-tile-icon) { column-gap: 14px; grid-template-columns: 52px minmax(0, 1fr) auto; }
+}
+html:root:not(#x#x#x) #aerp-app#aerp-app .aerp-card-preview .aerp-instrument-brand { background: var(--cartao-texto); color: var(--cartao-corte); }
+@media (max-width: 800px) { html[data-lab-tela]:not(#x#x#x) #aerp-app#aerp-app .aerp-main .lab-cartao::after { width: 96px; height: 77px; opacity: .13; } }

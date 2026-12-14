@@ -1,0 +1,37 @@
+/* Avante Lab: Hera com o desenho original (assistant.css) e o pavão no lugar do urso. Cores em paleta-avante.css (--hera-*). */
+html:root .hera-companion.hera-companion > :not(.hera-pavao, .hera-companion-halo) { display: none !important; }
+html:root .hera-companion > .hera-pavao { position: relative; z-index: 2; display: block; width: 100%; height: 100%; overflow: visible; }
+html:root .aerp-assistant-drawer .aerp-assistant-identity .hera-companion { width: 126px; height: 92px; margin-bottom: 6px; filter: none; }
+html:root .aerp-assistant-identity .hera-companion > .hera-companion-halo { inset: 4% 16%; }
+/* Sugestões: cor por assunto, como no original */
+html:root .aerp-assistant-drawer .hera-suggestion-group > :nth-child(3n+1) svg { color: var(--hera-icone-1); }
+html:root .aerp-assistant-drawer .hera-suggestion-group > :nth-child(3n+2) svg { color: var(--hera-icone-2); }
+/* Escuro em azul, como o resto do sistema */
+html:root[data-avante-theme=dark] .aerp-assistant-drawer.aerp-assistant-drawer { --chat-surface: var(--cor-fundo); --chat-canvas: var(--cor-cartao); --chat-ink: var(--cor-texto); --chat-muted: var(--cor-texto-2); --chat-line: var(--cor-linha); --chat-soft: var(--cor-selecao); .hera-message-body { background: var(--cor-cartao); border-color: var(--cor-linha); } }
+
+.hera-pavao {
+  .hp-g1 { stop-color: var(--hera-pena-1); } .hp-g2 { stop-color: var(--hera-pena-2); }
+  .hp-g3 { stop-color: var(--hera-pena-3); } .hp-g4 { stop-color: var(--hera-pena-4); }
+  .hp-c1 { stop-color: var(--hera-corpo-1); } .hp-c2 { stop-color: var(--hera-corpo-2); } .hp-c3 { stop-color: var(--hera-corpo-3); }
+  .hp-b1 { stop-color: var(--hera-claro-1); } .hp-b2 { stop-color: var(--hera-claro-2); }
+  .hp-haste { fill: none; stroke: var(--hera-claro-1); stroke-width: 1.2; stroke-linecap: round; opacity: .6; }
+  .hp-olho1 { fill: var(--hera-claro-1); } .hp-olho2 { fill: var(--hera-olho-pena); } .hp-olho3 { fill: var(--hera-corpo-3); }
+  .hp-pes, .hp-bico { fill: var(--hera-bico); }
+  .hp-l1 { fill: var(--hera-corpo-2); } .hp-l2 { fill: var(--hera-corpo-3); }
+  .hp-olhos { fill: var(--hera-olho); transform-box: fill-box; transform-origin: center; animation: hp-pisca 5.6s infinite; }
+  .hp-luz { fill: var(--hera-claro-1); }
+  .hp-bochecha { fill: var(--hera-bochecha); }
+  .hp-crista { path { fill: none; stroke: var(--hera-corpo-2); stroke-width: 2; stroke-linecap: round; } circle { fill: var(--hera-bico); } }
+  .hp-pena { transform: rotate(calc(var(--a) * var(--abre, .94))); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .hp-asa { transform-box: fill-box; transform-origin: 70% 8%; }
+  .hp-asa-dir { transform-origin: 30% 8%; }
+}
+/* Reações: contente abre a cauda e acena; pensando, as penas se movem uma a uma */
+.aerp-assistant-drawer:is([data-mood=happy], [data-companion-pose=smile]) .hera-pavao { --abre: 1.07; .hp-asa-dir { animation: hp-aceno .9s ease-in-out 2; } }
+.aerp-assistant-drawer:is([data-mood=thinking], [data-mood=research], [data-mood=approving]) .hera-pavao .hp-pena { animation: hp-onda 1.8s ease-in-out infinite; animation-delay: calc(var(--i) * .12s); }
+@keyframes hp-pisca { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+@keyframes hp-aceno { 50% { transform: rotate(-58deg); } }
+@keyframes hp-onda { 50% { transform: rotate(calc(var(--a) * .94)) translateY(-4px); } }
+.aerp-assistant-drawer[data-motion=off] .hera-pavao * { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .hera-pavao * { animation: none !important; transition: none !important; } }
+html:root .aerp-assistant-drawer .aerp-assistant-content { padding-top: 160px; }
