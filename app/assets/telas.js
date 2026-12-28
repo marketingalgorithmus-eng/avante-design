@@ -63,12 +63,17 @@
     [/estoque/i, 'stock', 'ambar'], [/venda|pdv/i, 'purchases', 'azul'], [/aviso|e-?mail/i, 'mail', 'ambar'], [/pagamento|receb/i, 'card', 'verde'], [/detalh/i, 'orders', 'azul'],
   ];
   const ASSUNTOS = [
+    [/tarifas? de pagamento/i, 'card', 'azul'], [/material de escrit/i, 'folder', 'azul'], [/encargo/i, 'badge', 'violeta'],
     [/aluguel|im[óo]ve|loca[çc]/i, 'house', 'violeta'], [/ve[ií]culo|carro|caminh|combust|frota/i, 'car', 'azul'], [/cons[óo]rcio/i, 'key', 'ambar'], [/telefon|internet|celular/i, 'phone', 'azul'], [/energia|luz|el[ée]tric/i, 'bulb', 'ambar'], [/limpeza|[áa]gua/i, 'drop', 'azul'],
     [/sal[áa]rio|folha|pr[óo]-?labore/i, 'badge', 'violeta'], [/tarifa|banc|juros/i, 'bank', 'azul'], [/rendimento|aplica|cdb|poupan/i, 'savings', 'verde'], [/empr[ée]stimo|capital/i, 'cash', 'coral'], [/imposto|tributo|fiscal/i, 'calc', 'coral'], [/cart[ãa]o|maquin/i, 'terminal', 'azul'],
     [/venda|receita bruta/i, 'purchases', 'verde'], [/mercadoria|estoque|fornecedor|material/i, 'products', 'ambar'], [/equipamento|produ[çc]|manuten/i, 'tool', 'violeta'], [/fora da dre/i, 'safe', 'azul'], [/financeir/i, 'savings', 'verde'], [/outras/i, 'coins', 'ambar'], [/despesa/i, 'moneyOut', 'coral'], [/classificad/i, 'search', 'ambar'],
+    [/jur[íi]dic|advoga/i, 'scale', 'violeta'], [/benef[íi]cio|equipe|recursos humanos|\brh\b/i, 'customers', 'violeta'], [/comiss/i, 'discount', 'verde'], [/condom[íi]n/i, 'company', 'violeta'], [/contabil|cont[áa]b/i, 'reports', 'azul'], [/devolu/i, 'loss', 'coral'],
+    [/embalage/i, 'stock', 'ambar'], [/frete|transporte|log[íi]stic|entrega/i, 'vendors', 'azul'], [/marketing|publicid|an[úu]ncio/i, 'megafone', 'violeta'], [/mat[ée]ria|insumo/i, 'layers', 'ambar'], [/multa/i, 'info', 'coral'], [/seguro/i, 'audit', 'verde'],
+    [/software|assinatura|sistema|tecnologia|\bti\b/i, 'pdv', 'azul'], [/taxa|licen[çc]a/i, 'contract', 'ambar'], [/viage|hospedage/i, 'mala', 'azul'], [/escola|curso|educa/i, 'recipes', 'azul'], [/sa[úu]de|m[ée]dic|plano/i, 'plus', 'coral'], [/administra|escrit[óo]rio/i, 'folder', 'azul'], [/comercial/i, 'purchases', 'verde'], [/servi[çc]o|terceiro/i, 'link', 'azul'],
   ];
   const AREAS = [[/financ/i, 'verde'], [/estoque|produto/i, 'ambar'], [/fiscal/i, 'coral'], [/opera|acompanh/i, 'violeta'], [/cadastro|equipe|pessoa/i, 'violeta'], [/venda|todas|painel/i, 'azul']];
   const BLOCO = 'M15.6 2h7.6c1.2 0 2.2.6 2.8 1.7L39.4 29.1c.2.5-.1.9-.6.9H28.4c-1.4 0-2.6-.8-3.2-2L14.9 3.1c-.2-.5.1-1.1.7-1.1Z'; // bloco direito da logo
+  window.labAssunto = t => { const a = ASSUNTOS.find(([r]) => r.test(t)); return a && [a[1], a[2]]; }; // usado também por filtros-visuais.js
   const acha = (lista, t) => lista.find(([r]) => r.test(t));
   const cor = (e, c) => { if (e && c && e.dataset.labCor !== c) e.dataset.labCor = c; };
   function icone(e, nome, c = '') {

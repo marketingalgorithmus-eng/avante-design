@@ -1,0 +1,186 @@
+/* Avante Lab: painel de controle do Grupo Empresarial (par de grupo-painel.js). Cores só de paleta-avante.css. */
+html:root:not(#x#x#x) #aerp-app#aerp-app.is-group-context {
+  --saida: cubic-bezier(.22, 1, .36, 1);
+  .gp-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .aerp-group-page { --aerp-surface: var(--cor-cartao); --aerp-border: var(--cor-linha); --aerp-muted: var(--cor-texto-2); gap: 18px; container: grupo / inline-size; }
+  .aerp-group-company { background: var(--cor-cartao); }
+  .aerp-group-attention { background: var(--fin-ambar); border-color: var(--fin-ambar-linha); color: var(--cor-texto); }
+  .aerp-group-attention > svg { color: var(--fin-ambar-forte); }
+  .aerp-group-sidebar > button:not([aria-current=page], .is-primary, :hover) { background: transparent; }
+  .aerp-group-finance-content :is(.aerp-bank-toolbar, .aerp-bank-filters) { background: none; }
+  .aerp-group-report table :is(th, td) { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+
+  /* Título: uma faixa só, com o período dentro */
+  .aerp-group-hero { flex-wrap: wrap; padding: 20px 24px; gap: 14px 18px; border-radius: 20px; }
+  .aerp-group-hero > div { flex: 1 1 260px; }
+  .aerp-group-hero h1 { font-size: clamp(22px, 2.4vw, 30px); margin: 2px 0; }
+  .aerp-group-hero small { letter-spacing: 0; text-transform: none; font-size: 13px; font-weight: 600; color: var(--cor-texto-2); }
+  .aerp-group-hero p { margin: 2px 0 0; color: var(--cor-texto-2); }
+  .aerp-group-hero .aerp-group-scope { display: none; }
+  .aerp-group-symbol { width: 50px; height: 50px; border-radius: 15px; }
+  .aerp-group-hero .aerp-group-period { padding: 0; background: none; border: 0; box-shadow: none; gap: 10px; flex-wrap: nowrap; }
+  .aerp-group-hero .aerp-group-period > label { flex: 0 1 148px; }
+
+  .aerp-group-hero .aerp-group-period button { white-space: nowrap; }
+
+  /* Cartões do alto */
+  .gp-painel .aerp-group-indicators > [data-tone=income] > svg { rotate: 90deg; }
+  .gp-painel .aerp-group-indicators > [data-tone=expense] > svg { rotate: -90deg; }
+  .gp-painel .aerp-group-indicators > article { transition: transform .22s var(--saida), border-color .18s ease; }
+  .gp-painel .aerp-group-indicators > article::after { transition: transform .45s var(--saida), opacity .2s ease; }
+  .gp-painel .aerp-group-indicators > article > strong { font-size: clamp(18px, 2.3cqi, 27px); }
+  .gp-painel .aerp-group-indicators > article > svg { transition: transform .3s var(--saida); }
+  .gp-cobre { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: inherit; background: none; box-shadow: none; cursor: pointer; transform: none; }
+  .gp-cobre:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: -3px; }
+  .aerp-group-indicators > article:has(.gp-cobre[aria-pressed=true]) { border-color: var(--tom-forte); box-shadow: inset 0 0 0 1px var(--tom-forte); }
+  .aerp-group-indicators > article:has(.gp-cobre):active { transform: scale(.985); }
+
+  /* Gráfico e vencimentos */
+  .gp-controle { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(290px, 1fr); gap: 18px; }
+  .gp-um-so { grid-template-columns: minmax(0, 1fr); }
+  .gp-cartao { min-width: 0; padding: 20px 22px; background: var(--cor-cartao); border: 1px solid var(--cor-linha); border-radius: 20px; }
+  .gp-cartao > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .gp-cartao h2 { margin: 0; font-size: 18px; color: var(--cor-texto); }
+  .gp-cartao header p, .gp-nota { margin: 2px 0 0; font-size: 12px; color: var(--cor-texto-2); }
+  .gp-legenda { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; margin-bottom: 8px; }
+  .gp-chave { min-height: 36px; padding: 5px 11px; border: 1px solid var(--cor-linha); border-radius: 11px; background: transparent; box-shadow: none; color: var(--cor-texto); font-size: 12px; font-weight: 500; transition: border-color .16s ease, background-color .16s ease, opacity .16s ease; }
+  .gp-chave > span { display: flex; align-items: center; gap: 7px; }
+  .gp-chave b { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  :is(.gp-chave, .gp-dica) i { flex: none; width: 14px; height: 3px; border-radius: 2px; background: var(--serie); }
+  .gp-chave[aria-pressed=false] { opacity: .72; border-style: dashed; }
+  .gp-chave[aria-pressed=false] span > span { text-decoration: line-through; }
+  .gp-chave[aria-pressed=false] i { background: var(--cor-linha-campo); }
+  .gp-chave.em-foco { background: var(--cor-passar); border-color: var(--cor-linha-campo); }
+  .gp-palco { position: relative; height: 236px; border-radius: 10px; cursor: crosshair; touch-action: pan-y; }
+  .gp-palco:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: 4px; }
+  .gp-palco svg { display: block; width: auto; height: auto; max-width: none; overflow: visible; }
+  .gp-grade line { stroke: var(--grafico-grade); stroke-width: 1; }
+  .gp-grade text { fill: var(--cor-texto-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .gp-linha { fill: none; stroke: var(--serie); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; transition: opacity .18s ease, stroke-width .18s ease; }
+  .gp-linha.esta-oculta { opacity: 0; }
+  .tem-foco .gp-linha:not(.em-foco, .esta-oculta) { opacity: .22; }
+  .gp-linha.em-foco { stroke-width: 3; }
+  .gp-mira line { stroke: var(--cor-linha-campo); stroke-width: 1; }
+  .gp-mira circle { fill: var(--serie); stroke: var(--cor-cartao); stroke-width: 2; }
+  .gp-dica { position: absolute; z-index: 2; top: 0; left: 0; display: grid; gap: 5px; min-width: 210px; max-width: min(290px, 100%); padding: 11px 13px; border: 1px solid var(--cor-linha); border-radius: 13px; background: var(--cor-campo); box-shadow: 0 8px 22px var(--cor-sombra); color: var(--cor-texto); font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .14s ease, transform .14s var(--saida); }
+  .gp-dica.esta-aberta { opacity: 1; }
+  .gp-dica > div { display: flex; align-items: center; gap: 7px; }
+  .gp-dica span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gp-dica b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .gp-dica .em-foco span { font-weight: 700; }
+  .gp-dica .gp-soma { padding-top: 6px; border-top: 1px solid var(--cor-linha); }
+  .esta-lendo .gp-palco { background: var(--cor-recuo); }
+
+  .gp-filtro { display: flex; padding: 3px; border-radius: 11px; background: var(--cor-recuo); }
+  .gp-filtro button { min-height: 30px; padding: 3px 11px; border: 0; border-radius: 9px; background: transparent; box-shadow: none; color: var(--cor-texto-2); font-size: 12px; font-weight: 600; transition: background-color .16s ease, color .16s ease; }
+  .gp-filtro button[aria-pressed=true] { background: var(--cor-campo); color: var(--cor-texto); }
+  .gp-agenda-lista { display: grid; align-content: start; gap: 2px; min-height: 318px; margin: 0 -10px; padding: 0; list-style: none; }
+  .gp-vazio { padding: 24px 10px; color: var(--cor-texto-2); }
+  .gp-vence-botao { display: block; width: 100%; min-height: 50px; padding: 7px 10px; border: 0; border-radius: 12px; background: transparent; box-shadow: none; text-align: left; color: var(--cor-texto); transition: background-color .15s ease, transform .15s var(--saida); }
+  .gp-vence { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 11px; width: 100%; }
+  .gp-vence time { padding: 6px 8px; border-radius: 9px; background: var(--fin-coral); color: var(--cor-texto); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  [data-direcao=income] .gp-vence time { background: var(--fin-verde); }
+  .gp-vence :is(.gp-vence-nome, .gp-vence-valor) { display: grid; gap: 1px; min-width: 0; }
+  .gp-vence-nome :is(strong, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gp-vence :is(strong, b) { font-size: 13px; }
+  .gp-vence small { font-size: 11.5px; font-weight: 400; color: var(--cor-texto-2); }
+  .gp-vence small[data-atraso="1"] { color: var(--cor-erro); font-weight: 700; }
+  .gp-vence-valor { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* Empresas: dados em cima, tarefas embaixo */
+  .aerp-group-businesses .aerp-group-company { gap: 14px 24px; padding: 18px 22px; transition: transform .22s var(--saida), border-color .16s ease, box-shadow .22s ease; }
+  .aerp-group-company.em-foco { border-color: var(--cor-acao); }
+  .aerp-group-company .aerp-company-card-logo { transition: transform .3s var(--saida); }
+  .aerp-group-company-enter svg { transition: transform .22s var(--saida); }
+  .gp-atalhos { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 14px; border-top: 1px solid var(--cor-linha); }
+  .gp-atalho { --tom: var(--fin-azul); --forte: var(--fin-azul-forte); min-height: 52px; padding: 7px 14px; border: 1px solid transparent; border-radius: 13px; background: var(--tom); box-shadow: none; color: var(--cor-texto); transition: border-color .16s ease, transform .16s var(--saida); }
+  .gp-atalho[data-area=payables] { --tom: var(--fin-coral); --forte: var(--fin-coral-forte); }
+  .gp-atalho[data-area=receivables] { --tom: var(--fin-verde); --forte: var(--fin-verde-forte); }
+  .gp-atalho > span { display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; }
+  .gp-atalho svg { flex: none; width: 18px; height: 18px; color: var(--forte); transition: transform .22s var(--saida); }
+  .gp-atalho strong { font-size: 13px; }
+  .gp-atalho small { margin-left: auto; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--cor-texto); }
+  .gp-atalho small { text-align: right; line-height: 1.3; }
+  .gp-atraso { display: block; font-size: 11.5px; color: var(--cor-erro); }
+  :is(.gp-atalho, .gp-empresa) small { opacity: 0; transition: opacity .2s ease; }
+  :is(.gp-atalho, .gp-empresa) small.esta-pronto { opacity: 1; }
+
+  /* Trocar de empresa nas telas do financeiro */
+  .gp-empresas { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .gp-empresa { min-height: 62px; padding: 9px 13px; border: 1px solid var(--cor-linha); border-radius: 15px; background: var(--cor-cartao); box-shadow: none; color: var(--cor-texto); text-align: left; justify-content: flex-start; transition: border-color .16s ease, background-color .16s ease, transform .16s var(--saida); }
+  .gp-empresa > span { display: flex; align-items: center; gap: 11px; width: 100%; min-width: 0; }
+  .gp-empresa .aerp-company-card-logo { flex: none; width: 38px; height: 38px; margin: 0; border-radius: 11px; }
+  .gp-empresa .aerp-company-card-logo svg { width: 19px; height: 19px; }
+  .gp-empresa-nome { display: grid; gap: 1px; min-width: 0; }
+  .gp-empresa-nome strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gp-empresa-nome small { min-height: 17px; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--cor-texto-2); }
+  .gp-empresa[aria-pressed=true] { background: var(--cor-selecao); border-color: var(--cor-acao); box-shadow: inset 0 0 0 1px var(--cor-acao); }
+  .gp-com-abas > label:has(select[name=group_company]) { display: none; }
+  .aerp-group-finance-toolbar.gp-com-abas { padding: 0; background: none; border: 0; box-shadow: none; }
+
+  :is(.gp-vence-botao, .gp-atalho, .gp-empresa, .aerp-group-report-card):active { transform: scale(.98); }
+  :is(.gp-chave, .gp-filtro button, .gp-vence-botao, .gp-atalho, .gp-empresa):focus-visible { outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+
+  /* Movimento ao passar o mouse: só onde existe mouse */
+  @media (hover: hover) and (pointer: fine) {
+    .gp-painel .aerp-group-indicators > article:has(.gp-cobre):hover { transform: translateY(-3px); border-color: var(--tom-forte); }
+    .gp-painel .aerp-group-indicators > article:has(.gp-cobre):hover::after { transform: translateX(-14px) scale(1.07); opacity: .3; }
+    .gp-painel .aerp-group-indicators > article:hover > svg { transform: scale(1.08); }
+    .aerp-group-businesses .aerp-group-company:hover { transform: translateY(-2px); border-color: var(--cor-acao); box-shadow: 0 8px 22px var(--cor-sombra); }
+    .aerp-group-company:hover .aerp-company-card-logo { transform: scale(1.06); }
+    .aerp-group-company-enter:hover svg { transform: translateX(4px); }
+    .gp-atalho:hover { border-color: var(--forte); background: var(--tom); }
+    .gp-atalho:hover svg { transform: translateY(-2px); }
+    .gp-vence-botao:hover { background: var(--cor-passar); }
+    .gp-empresa:not([aria-pressed=true]):hover { border-color: var(--cor-linha-campo); transform: translateY(-2px); }
+    .aerp-group-report-card { transition: transform .22s var(--saida), border-color .16s ease; }
+    .aerp-group-report-card:hover { transform: translateY(-3px); border-color: var(--cor-acao); }
+  }
+
+  /* Abertura da tela: uma sequência só, curta */
+  @media (prefers-reduced-motion: no-preference) {
+    .gp-painel .aerp-group-indicators > article { animation: gp-sobe .42s var(--saida) backwards; }
+    .gp-painel .aerp-group-indicators > article:nth-child(2) { animation-delay: 45ms; }
+    .gp-painel .aerp-group-indicators > article:nth-child(3) { animation-delay: 90ms; }
+    .gp-painel .aerp-group-indicators > article:nth-child(4) { animation-delay: 135ms; }
+    .gp-controle > * { animation: gp-sobe .46s var(--saida) .14s backwards; }
+    .esta-pronto .gp-linhas { animation: gp-traca .85s var(--saida) backwards; }
+    .gp-agenda-lista > li { animation: gp-sobe .3s var(--saida) calc(var(--ordem, 0) * 35ms) backwards; }
+    .aerp-group-finance-content > * { animation: gp-sobe .26s var(--saida) backwards; }
+  }
+  @media (prefers-reduced-motion: reduce) { & * { transition-duration: .01ms; } }
+
+  /* Espaço menor: janela estreita ou Hera aberta */
+  @container grupo (max-width: 980px) {
+    .gp-controle { grid-template-columns: minmax(0, 1fr); }
+    .gp-agenda-lista { min-height: 0; }
+    .aerp-group-indicators { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gp-painel .aerp-group-indicators > article > strong { font-size: clamp(18px, 3.4cqi, 27px); }
+    .aerp-group-businesses .aerp-group-company { grid-template-columns: minmax(0, 1fr) auto; }
+    .aerp-group-businesses .aerp-group-company-metrics { grid-column: 1 / -1; grid-row: 2; }
+  }
+  @container grupo (max-width: 700px) {
+    .aerp-group-finance-content :is(div, section):has(> .aerp-metric) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container grupo (max-width: 560px) {
+    .aerp-group-hero .aerp-group-period { grid-column: 1 / -1; }
+    .aerp-group-attention { flex-wrap: wrap; }
+    .aerp-group-attention > div { flex: 1 1 200px; }
+    .aerp-group-indicators > article { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+    .aerp-group-indicators > article > svg { display: none; }
+    .gp-painel .aerp-group-indicators > article > strong { font-size: clamp(15px, 4.7cqi, 22px); }
+    .aerp-group-hero .aerp-group-period { flex: 1 1 100%; flex-wrap: wrap; }
+    .aerp-group-hero .aerp-group-period > label { flex: 1 1 120px; }
+    .aerp-group-businesses .aerp-group-company { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+    .aerp-group-businesses .aerp-group-company-metrics { grid-row: auto; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .aerp-group-businesses .aerp-group-company-metrics > div { display: flex; justify-content: space-between; }
+    .gp-atalhos { grid-template-columns: minmax(0, 1fr); }
+    .gp-cartao { padding: 16px; }
+    .gp-chave { min-height: 40px; }
+    .gp-filtro button { min-height: 38px; }
+    .gp-empresas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gp-empresa .aerp-company-card-logo { display: none; }
+  }
+}
+@keyframes gp-sobe { from { opacity: 0; transform: translateY(10px); } }
+@keyframes gp-traca { from { clip-path: inset(-10px 100% -10px 0); } to { clip-path: inset(-10px -10px -10px 0); } }

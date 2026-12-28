@@ -1,0 +1,25 @@
+/* Avante Lab: Grupo Empresarial no visual da versão 15. É AQUI que entra o design novo desta função.
+   Cores só de paleta-avante.css. O original do sistema está em groups.css. Vazio, volta ao original. */
+html:root:not(#x#x#x) #aerp-app#aerp-app.is-group-context {
+  /* Faixa do título: cor sólida e formas da logo, como nas outras telas */
+  .aerp-group-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--fin-violeta); border: 1px solid var(--fin-violeta-linha); box-shadow: none; }
+  .aerp-group-hero::after { content: ""; position: absolute; z-index: -1; inset: 0 0 0 auto; width: min(100%, 560px); background: var(--fin-violeta-linha); opacity: .8; mask: url(brand/titulo-2.svg) right center / cover no-repeat; pointer-events: none; }
+  .aerp-group-symbol { background: var(--fin-violeta-forte); color: var(--cor-cartao); box-shadow: none; }
+
+  /* Cartões de valor: um recorte da logo diferente em cada um */
+  :is(.aerp-group-indicators > article, .aerp-group-finance-content .aerp-metric) { --tom: var(--fin-violeta); --tom-linha: var(--fin-violeta-linha); --tom-forte: var(--fin-violeta-forte); --detalhe: url(brand/forma-3.svg); position: relative; isolation: isolate; overflow: hidden; background: var(--tom); border: 1px solid var(--tom-linha); box-shadow: none; }
+  :is(.aerp-group-indicators > article, .aerp-group-finance-content .aerp-metric)::before { content: none; }
+  .aerp-group-indicators > article::after, .aerp-group-finance-content .aerp-metric::after { content: ""; display: block; position: absolute; z-index: -1; inset: 0 0 0 auto; width: min(240px, 72%); height: auto; background: var(--tom-forte); opacity: .18; border: 0; mask: var(--detalhe) right center / cover no-repeat; pointer-events: none; }
+  :is(.aerp-group-indicators > article, .aerp-group-finance-content .aerp-metric):nth-child(2) { --detalhe: url(brand/detalhe-2.svg); }
+  :is(.aerp-group-indicators > article, .aerp-group-finance-content .aerp-metric):nth-child(3) { --detalhe: url(brand/detalhe-5.svg); }
+  :is(.aerp-group-indicators > article, .aerp-group-finance-content .aerp-metric):nth-child(4) { --detalhe: url(brand/detalhe-7.svg); }
+  [data-grupo-cor=verde][data-grupo-cor] { --tom: var(--fin-verde); --tom-linha: var(--fin-verde-linha); --tom-forte: var(--fin-verde-forte); }
+  [data-grupo-cor=coral][data-grupo-cor] { --tom: var(--fin-coral); --tom-linha: var(--fin-coral-linha); --tom-forte: var(--fin-coral-forte); }
+  [data-grupo-cor=ambar][data-grupo-cor] { --tom: var(--fin-ambar); --tom-linha: var(--fin-ambar-linha); --tom-forte: var(--fin-ambar-forte); }
+  [data-grupo-cor=azul][data-grupo-cor] { --tom: var(--fin-azul); --tom-linha: var(--fin-azul-linha); --tom-forte: var(--fin-azul-forte); }
+  .aerp-group-indicators > article :is(strong, span) { color: var(--cor-texto); }
+  .aerp-group-indicators > article > svg { background: var(--cor-cartao); color: var(--tom-forte); }
+
+  /* No celular, a Hera fica só com o símbolo para caber na barra */
+  @media (max-width: 600px) { .luca-group-launch .aerp-assistant-trigger { width: 40px; padding: 0; justify-content: center; } .luca-group-launch .aerp-assistant-trigger span:last-child { display: none; } }
+}

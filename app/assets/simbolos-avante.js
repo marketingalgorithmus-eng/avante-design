@@ -66,6 +66,8 @@
     badge: ['M9 12h30v30H9zM20 6h8v9h-8z', 'M24 20a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9M16 37q1-5 8-5t8 5'],
     image: ['M7 9h34v30H7z', 'M7 33l10-11 8 9 5-5 11 11M31 17h.4'],
     plug: ['M17 6v11M31 6v11M11 17h26v7c0 7-6 12-13 12s-13-5-13-12z', 'M24 36v8M21 22h3l4 8h-3z'],
+    megafone: ['M8 20h7l19-9v26l-19-9H8z', 'M39 19q4 5 0 10M14 28l3 12h6l-3-10'],
+    mala: ['M7 15h34v25H7z', 'M17 15V8h14v7M15 15v25M33 15v25'],
     flow: ['M8 8h13v13H8zM27 27h13v13H27z', 'M21 14h13v13M14 21v13h13'],
   };
   for (const [a, b] of [['team', 'customers'], ['note', 'chat'], ['companyBuilding', 'company'], ['archive', 'stock'], ['barcode', 'stock'], ['copy', 'receipt'], ['bell', 'radar'], ['refresh', 'clock'], ['chart', 'reports'], ['trend', 'reports'], ['users', 'customers'], ['file', 'recipes']]) D[a] = D[b];

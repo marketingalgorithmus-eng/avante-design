@@ -1,0 +1,18 @@
+/* Personal report discovery and classified personnel fields. Theme values come from the shell. */
+#aerp-app .aerp-report-favorite-views{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+#aerp-app .aerp-report-favorite-views button[aria-pressed=true]{background:var(--av-primary,var(--cor-acao));color:#fff;border-color:transparent;box-shadow:0 4px 12px #1264e522}
+#aerp-app .aerp-report-favorite-card{position:relative;min-width:0;display:flex}
+#aerp-app .aerp-report-favorite-card>.aerp-report-template{width:100%;height:100%}
+#aerp-app .aerp-report-favorite-card.is-saved>.aerp-report-saved-item{padding-right:58px;width:100%}#aerp-app .aerp-report-favorite-card.is-saved>.aerp-report-favorite-toggle{top:50%;transform:translateY(-50%)}
+#aerp-app .aerp-report-favorite-card .aerp-report-card-head{padding-right:34px}
+#aerp-app .aerp-report-favorite-toggle{position:absolute;top:13px;right:13px;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;font-size:23px;line-height:1;background:var(--av-surface,var(--cor-cartao));color:var(--av-muted,var(--cor-texto-2));border:1px solid var(--av-border,var(--cor-linha));box-shadow:none}
+#aerp-app .aerp-report-favorite-toggle[aria-pressed=true]{color:var(--cor-aviso);background:var(--cor-aviso-fundo);border-color:var(--cor-linha)}
+#aerp-app .aerp-report-favorite-empty{display:grid;justify-items:center;text-align:center;gap:12px;padding:36px 20px;border:1px dashed var(--av-border,var(--cor-linha));border-radius:22px;background:var(--av-surface,var(--cor-cartao))}
+#aerp-app .aerp-report-favorite-empty>span{font-size:44px;color:var(--cor-aviso)}#aerp-app .aerp-report-favorite-empty h2,#aerp-app .aerp-report-favorite-empty p{margin:0}#aerp-app .aerp-report-favorite-empty p{color:var(--av-muted,var(--cor-texto-2));max-width:48ch}
+.aerp-cbo-field{display:grid;gap:7px}.aerp-cbo-description{font-size:12px;line-height:1.5;color:var(--av-muted,var(--cor-texto-2));overflow-wrap:anywhere}.aerp-cbo-description:empty{display:none}
+@media(hover:hover){#aerp-app .aerp-report-favorite-toggle:hover{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){#aerp-app .aerp-report-favorite-toggle{transition:none!important;transform:none!important}}
+#aerp-app .aerp-report-areas button[hidden]{display:none!important}
+#aerp-app .aerp-report-areas{flex-wrap:nowrap;overflow-x:auto;padding-block:3px 7px;scrollbar-width:thin;overscroll-behavior-x:contain}
+#aerp-app .aerp-report-areas .aerp-report-area{flex:0 0 auto}
+#aerp-app .aerp-report-favorite-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;color:var(--av-warning);background:var(--av-warning-soft);font-size:17px}

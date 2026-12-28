@@ -1,0 +1,133 @@
+/* Reports: one preparation surface, ordered paper blocks, compact analysis controls. */
+.aerp-report-document-modal{width:min(1080px,calc(100vw - 32px));max-width:1080px}
+.aerp-document-dialog{display:grid;grid-template-columns:minmax(250px,.8fr) minmax(0,1.2fr);gap:28px;padding:20px;align-items:start}
+.aerp-document-options{display:grid;gap:16px;min-width:0}
+.aerp-document-options .aerp-field{margin:0;min-width:0}
+.aerp-document-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.aerp-document-check,.aerp-document-columns label{display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.5}
+.aerp-document-check input,.aerp-document-columns input,.aerp-document-sections input{width:17px;height:17px;min-height:17px;accent-color:var(--aerp-primary,var(--cor-link));flex:none}
+.aerp-document-options-details{border-top:1px solid var(--cor-linha);padding-top:14px}
+.aerp-document-options-details summary{cursor:pointer;font-weight:600;color:var(--cor-link)}
+.aerp-document-columns{display:grid;gap:10px;padding-top:14px;max-height:240px;overflow:auto}
+.aerp-document-paper{background:var(--cor-cartao);border:1px solid var(--cor-linha);border-radius:16px;box-shadow:0 8px 28px #243a5b0c;padding:22px;min-width:0}
+.aerp-document-paper-head{display:flex;align-items:center;gap:10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--cor-texto-2);padding-bottom:17px;border-bottom:1px solid var(--cor-linha)}
+.aerp-document-sections{list-style:none;padding:16px 0;margin:0;display:grid;gap:8px}
+.aerp-document-sections li{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--cor-recuo);border:1px solid var(--cor-linha);border-radius:10px;padding:10px;transition:background .18s ease}
+.aerp-document-sections li:has(input:checked){background:var(--cor-selecao);border-color:var(--cor-linha)}
+.aerp-document-sections label{display:flex;gap:10px;align-items:center;font-size:13px;cursor:pointer;min-width:0}
+.aerp-document-block-icon{color:var(--cor-link);display:flex}
+.aerp-document-block-icon svg{width:16px;height:16px}
+.aerp-document-sections li>div{display:flex;gap:4px;flex:none}
+.aerp-document-sections .aerp-button{min-height:30px;padding:4px 9px}
+.aerp-document-preview{border-top:1px solid var(--cor-linha);padding-top:18px;display:grid;gap:8px;overflow-wrap:anywhere}
+.aerp-document-preview>strong{font-size:12px;color:var(--cor-texto-2)}.aerp-document-preview h3{margin:0;font-size:21px;line-height:1.3;letter-spacing:-.02em}.aerp-document-preview p{margin:0;font-size:12px;color:var(--cor-texto-2)}
+.aerp-document-mini-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.aerp-document-mini-metrics>div{display:grid;gap:6px;background:var(--cor-recuo);padding:10px;border-radius:8px;min-width:0}
+.aerp-document-mini-metrics span{font-size:11px;color:var(--cor-link)}.aerp-document-mini-metrics strong{font-size:16px;color:var(--cor-link)}
+.aerp-document-status{grid-column:1/-1;margin:0;font-size:13px;color:var(--cor-link);min-height:20px}
+.aerp-document-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--cor-linha);padding-top:18px;position:sticky;bottom:-1px;background:var(--cor-cartao);padding-bottom:3px}
+.aerp-document-comparison{display:grid;gap:8px;border:1px solid var(--cor-linha);padding:12px;border-radius:10px;margin-top:10px}
+.aerp-report-history{display:grid;gap:12px}.aerp-report-storage{color:var(--cor-texto-2);font-size:13px}.aerp-report-history-row{display:flex;align-items:center;gap:8px;border:1px solid var(--cor-linha);border-radius:12px;padding:14px}.aerp-report-history-row>div{flex:1;min-width:0}.aerp-report-history-row strong{overflow-wrap:anywhere}.aerp-report-history-row p{margin:5px 0 0;font-size:12px;color:var(--cor-texto-2)}
+.aerp-reports-059>.aerp-report-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.aerp-report-model-switch{max-width:680px;min-width:200px}.aerp-report-model-switch>summary{cursor:pointer;display:block;border:1px solid var(--cor-linha);background:var(--cor-cartao);border-radius:10px;padding:10px 14px;font-weight:600;color:var(--cor-link);font-size:13px}.aerp-report-model-switch[open]{background:var(--cor-cartao);border:1px solid var(--cor-linha);border-radius:12px;padding:12px}.aerp-report-model-switch[open]>summary{border:0;padding:4px 2px 12px}.aerp-report-model-switch .aerp-report-presets{margin-top:14px}.aerp-report-model-switch .aerp-report-tabs{flex-wrap:wrap;overflow:visible}
+.aerp-reports-059 .aerp-report-builder{padding:18px 20px}.aerp-reports-059 .aerp-report-filters{gap:16px;align-items:end}.aerp-reports-059 .aerp-report-filters>.aerp-field{min-width:150px}.aerp-reports-059 .aerp-report-context:empty{display:none}.aerp-reports-059 .aerp-report-downloads{display:flex;gap:8px}.aerp-reports-059 .aerp-report-title{font-size:24px;letter-spacing:-.025em}.aerp-reports-059 .aerp-report-explainer,.aerp-reports-059 .aerp-analysis-method{max-width:78ch}.aerp-reports-059 .aerp-report-filter-summary{gap:8px}
+.aerp-dre-bridge{display:grid;gap:3px;margin:14px 0}.aerp-dre-bridge>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;font-size:13px;border-radius:6px;background:var(--cor-recuo)}.aerp-dre-bridge .is-income{color:var(--cor-sucesso);background:var(--cor-sucesso-fundo)}.aerp-dre-bridge .is-expense{color:var(--cor-erro);background:var(--cor-erro-fundo)}.aerp-dre-bridge .is-subtotal{font-weight:700;color:var(--cor-link);background:var(--cor-recuo)}.aerp-dre-bridge .is-result{font-weight:700;color:var(--cor-texto-2);background:var(--cor-recuo)}.aerp-dre-bridge strong{white-space:nowrap}
+@media(max-width:760px){.aerp-report-document-modal{width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}.aerp-document-dialog{grid-template-columns:1fr;gap:20px;padding:14px}.aerp-document-options{gap:14px}.aerp-document-paper{padding:16px}.aerp-document-actions{flex-wrap:wrap}.aerp-report-history-row{flex-wrap:wrap}.aerp-report-history-row>div{flex-basis:100%}.aerp-reports-059>.aerp-report-heading{flex-wrap:wrap}.aerp-report-model-switch{max-width:100%;width:100%}.aerp-reports-059 .aerp-report-builder{padding:16px}.aerp-reports-059 .aerp-report-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.aerp-reports-059 .aerp-report-filters>.aerp-field{min-width:0}.aerp-reports-059 .aerp-report-title{font-size:21px}}
+@media(max-width:390px){.aerp-document-dates{grid-template-columns:1fr}.aerp-document-mini-metrics{grid-template-columns:1fr}.aerp-document-paper{padding:12px}.aerp-reports-059 .aerp-report-filters{grid-template-columns:1fr}.aerp-document-actions .aerp-button{flex:1}.aerp-dre-bridge>div{flex-wrap:wrap}}
+@media(prefers-reduced-motion:no-preference){.aerp-document-sections li{animation:aerpDocumentBlock .22s both}.aerp-document-sections li:nth-child(2){animation-delay:.035s}.aerp-document-sections li:nth-child(3){animation-delay:.07s}.aerp-document-sections li:nth-child(4){animation-delay:.105s}.aerp-document-paper{animation:aerpDocumentPaper .25s both}@keyframes aerpDocumentBlock{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}@keyframes aerpDocumentPaper{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}}
+
+/* A short sample of the actual posting table keeps the export preview bounded. */
+.aerp-report-posting-preview {
+    min-width:0;
+    margin-top:.8rem;
+}
+.aerp-report-posting-preview .aerp-table-wrap {
+    max-width:100%;
+    overflow:auto;
+    border-radius:.65rem;
+}
+.aerp-report-posting-preview table {
+    width:100%;
+    min-width:32rem;
+}
+
+.aerp-kardex-table table { min-width:1160px; font-variant-numeric:tabular-nums; }
+.aerp-kardex-table thead [data-kardex-group] {
+    background:var(--aerp-surface-2, var(--cor-selecao));
+    border-inline-end:1px solid var(--aerp-border, var(--cor-linha));
+    text-align:center;
+    white-space:nowrap;
+}
+.aerp-kardex-table [data-kardex-group="Entradas"] { box-shadow:inset 0 3px #24a781; }
+.aerp-kardex-table [data-kardex-group="Saídas"] { box-shadow:inset 0 3px #ed9443; }
+.aerp-kardex-table [data-kardex-group="Saldo"] { box-shadow:inset 0 3px #3479df; }
+.aerp-kardex-table [data-kardex-group="Conferência"] { box-shadow:inset 0 3px #8b65d9; }
+
+/* The report is composed on the paper; one selected block owns the settings panel. */
+#aerp-app .aerp-report-favorite-views{display:flex;align-items:center;gap:18px;margin-bottom:20px}
+.aerp-report-favorite-views h2{margin:0;font-size:20px;font-weight:750;letter-spacing:-.02em}
+.aerp-report-favorite-switch{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap}
+.aerp-report-favorite-switch input{width:36px;height:21px;min-height:21px;appearance:none;border:0;border-radius:20px;background:var(--cor-linha);position:relative;cursor:pointer;transition:background .2s}
+.aerp-report-favorite-switch input:before{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:var(--cor-cartao);box-shadow:0 1px 3px #0c234433;transition:transform .2s}
+.aerp-report-favorite-switch input:checked{background:var(--cor-acao)}.aerp-report-favorite-switch input:checked:before{transform:translateX(15px)}
+.aerp-report-favorite-switch input:focus-visible{outline:3px solid var(--cor-acao);outline-offset:3px}
+#aerp-app .aerp-dialog.aerp-composition-dialog{width:min(1240px,calc(100vw - 32px));max-width:1240px;--aerp-surface:var(--av-card,var(--cor-cartao));--aerp-surface-2:var(--av-surface,var(--cor-recuo));--aerp-border:var(--av-line,var(--cor-linha));--aerp-muted:var(--av-muted,var(--cor-texto-2))}
+.aerp-composition-dialog .aerp-composer{grid-template-columns:minmax(250px,.72fr) minmax(0,1.4fr);gap:24px;padding:24px}
+.aerp-composition-dialog .aerp-composer-controls{gap:18px;min-width:0}
+.aerp-composition-dialog .aerp-composer-source{background:var(--aerp-surface-2,var(--cor-recuo));border-color:var(--aerp-border,var(--cor-linha))}
+.aerp-composer-palette{display:grid;gap:4px;max-height:210px;overflow:auto;border:1px solid var(--aerp-border,var(--cor-linha));border-radius:14px;padding:6px;background:var(--aerp-surface,var(--cor-cartao))}
+.aerp-composer-palette-item{display:flex;align-items:center;gap:3px;border-radius:8px;min-width:0}
+.aerp-composer-palette-item:hover{background:var(--aerp-surface-2,var(--cor-recuo))}
+.aerp-composer-palette-add.aerp-button{border:0;background:transparent;box-shadow:none;text-align:left;justify-content:flex-start;flex:1;min-width:0;font-size:12px;padding:7px}
+.aerp-composer-palette-add span{overflow-wrap:anywhere}
+.aerp-composer-grip.aerp-button{font-size:21px;line-height:1;cursor:grab;touch-action:none;min-width:30px;min-height:34px;padding:4px;border:0;background:transparent;box-shadow:none;color:var(--aerp-muted,var(--cor-texto-2));flex:none}
+.aerp-composer-grip:active{cursor:grabbing}
+.aerp-composer-contents{border:1px solid var(--aerp-border,var(--cor-linha));border-radius:14px;padding:16px;background:var(--aerp-surface,var(--cor-cartao))}
+.aerp-composer-contents>h3{font-size:14px;margin:0;font-weight:700}
+.aerp-composer-canvas{min-width:0;display:grid;gap:12px;background:var(--aerp-surface-2,var(--cor-recuo));padding:16px;border-radius:20px}
+.aerp-composer-canvas-label{display:flex;align-items:center;gap:8px;color:var(--aerp-muted,var(--cor-texto-2));font-size:12px;flex-wrap:wrap}
+.aerp-composer-canvas-label>span{margin-left:auto;font-size:11px}
+.aerp-composition-dialog .aerp-composer-paper{border-radius:4px;min-height:640px;padding:28px;background:var(--aerp-surface,var(--cor-cartao));border-color:var(--aerp-border,var(--cor-linha));box-shadow:0 12px 32px #152b4512}
+.aerp-composition-dialog .aerp-composer-paper>section{padding:12px 10px;border:1px solid transparent;border-bottom-color:var(--aerp-border,var(--cor-linha));border-radius:10px;position:relative;min-width:0}
+.aerp-composition-dialog .aerp-composer-paper>section[data-selected=true]{border-color:var(--cor-acao);background:var(--aerp-surface-2,var(--cor-recuo));box-shadow:0 0 0 2px #2266dd0b}
+.aerp-composer-sheet-tools{display:flex;align-items:center;gap:3px;min-width:0}
+.aerp-composer-sheet-title.aerp-button{border:0;background:transparent;box-shadow:none;flex:1;min-width:0;padding:7px 4px;text-align:left;justify-content:flex-start;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.aerp-composer-sheet-tools>.is-small{min-height:30px;min-width:28px;padding:4px;flex:none}
+.aerp-composer-sample-label,.aerp-composer-evidence{font-size:10px;line-height:1.5;color:var(--aerp-muted,var(--cor-link))}
+.aerp-composition-dialog .aerp-composer-paper .aerp-table-wrap{max-width:100%;overflow:auto;border-radius:7px;font-size:11px}
+.aerp-composer-pending{font-size:12px;padding:14px;border:1px dashed var(--aerp-border,var(--cor-linha));border-radius:8px}
+.aerp-composer-paper[aria-busy=true]{opacity:.7;transition:opacity .15s}
+.aerp-composition-dialog .aerp-composer-paper>header{color:var(--av-ink,var(--cor-link))}
+.aerp-composition-dialog .aerp-composer-block-type{color:var(--av-blue-text,var(--cor-link))}
+.aerp-composer-drag-ghost{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;display:flex;align-items:center;gap:10px;max-width:min(320px,70vw);padding:14px 18px;border-radius:12px;background:var(--cor-acao);color:#fff;box-shadow:0 18px 50px #122c6d44;font-size:13px;font-weight:650}
+.aerp-composer-paper [data-drop-before]:before,.aerp-composer-paper[data-drop-before]:after{content:"";display:block;height:4px;background:var(--cor-acao);border-radius:4px;position:absolute;top:-5px;left:0;right:0}
+.aerp-composer-paper[data-drop-before]{position:relative}.aerp-composer-paper[data-drop-before]:after{top:auto;bottom:8px}
+@media(max-width:900px){.aerp-composition-dialog .aerp-composer{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px}.aerp-composer-canvas{grid-row:2}.aerp-composer-palette{max-height:150px}.aerp-composition-dialog .aerp-composer-paper{padding:16px;min-height:420px}}
+@media(max-width:430px){.aerp-composition-dialog{width:calc(100vw - 12px)}.aerp-composition-dialog .aerp-composer{padding:10px}.aerp-composer-canvas{padding:7px}.aerp-composition-dialog .aerp-composer-paper{padding:10px}.aerp-composer-sheet-tools{flex-wrap:wrap}.aerp-composer-sheet-title.aerp-button{flex-basis:calc(100% - 36px)}.aerp-composer-canvas-label>span{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.aerp-report-favorite-switch input,.aerp-report-favorite-switch input:before,.aerp-composer-paper{transition:none!important}}
+@media(max-width:900px){.aerp-composition-dialog .aerp-composer-controls{display:contents}.aerp-composition-dialog .aerp-composer-controls>.aerp-field{order:0}.aerp-composition-dialog .aerp-composer-controls>.aerp-document-dates{order:1}.aerp-composition-dialog .aerp-composer-canvas{grid-row:auto;order:2}.aerp-composition-dialog .aerp-composer-source{order:3}.aerp-composition-dialog .aerp-composer-palette{order:4}.aerp-composition-dialog .aerp-composer-contents{order:5}.aerp-composition-dialog .aerp-document-status{order:6}.aerp-composition-dialog .aerp-composer-footer{order:7}}
+@media(prefers-reduced-motion:no-preference){.aerp-composer-paper>section{animation:aerpSheetEnter .17s ease-out both}@keyframes aerpSheetEnter{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}}
+.aerp-composer-100{--paper-grid:#7197d509}
+#aerp-app .aerp-composition-dialog .aerp-composer-100{grid-template-columns:280px minmax(0,1fr);gap:24px;background:var(--av-surface);padding:20px}
+#aerp-app .aerp-composer-100 .aerp-composer-controls{display:grid;gap:13px;padding:16px;background:var(--av-card);border:1px solid var(--av-line);border-radius:18px;position:sticky;top:0;min-width:0}
+.aerp-palette-title{display:flex;gap:9px;align-items:center}.aerp-palette-title h3{margin:0;font-size:16px}.aerp-palette-title>svg{color:var(--cor-link)}
+#aerp-app .aerp-composer-100 .aerp-composer-palette{max-height:48vh;border:0;padding:0;background:transparent;gap:8px}
+#aerp-app .aerp-composer-100 .aerp-composer-palette-item{border:1px solid var(--av-line);padding:4px;border-radius:12px;background:var(--av-card)}
+#aerp-app .aerp-composer-100 .aerp-composer-palette-add{justify-content:flex-start;gap:8px;text-align:left;padding:8px 4px;font-size:11px;white-space:normal;background:transparent;box-shadow:none;border:0}
+.aerp-composer-palette-add>span:nth-child(2){display:grid;gap:5px;flex:1}.aerp-composer-palette-add strong{font-size:11px;line-height:1.4;font-weight:650}.aerp-composer-palette-add small{font-size:10px;font-weight:400;color:var(--av-muted)}.aerp-source-cue{display:grid;place-items:center;width:28px;height:31px;border-radius:9px;background:color-mix(in srgb,var(--cor-acao) 10%,var(--av-card));color:var(--cor-link);flex:none}.aerp-source-cue svg{width:16px;height:16px}.aerp-source-cue.cue-finance{color:var(--cor-texto-2)}.aerp-source-cue.cue-inventory{color:var(--cor-aviso)}.aerp-source-cue.cue-registry{color:var(--cor-info)}.aerp-source-cue.cue-fiscal{color:var(--cor-erro)}
+.aerp-palette-count{font-size:10px;color:var(--av-muted)}
+#aerp-app .aerp-composer-100 .aerp-composer-canvas{padding:0;background:transparent;gap:14px;min-width:0}
+.aerp-sheet-toolbar{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap}.aerp-sheet-toolbar>div{display:flex;gap:10px;align-items:end}.aerp-sheet-toolbar .aerp-field{margin:0;min-width:0}.aerp-sheet-toolbar select{font-size:11px;min-height:34px}.aerp-sheet-toolbar .aerp-field-label{font-size:10px}
+.aerp-report-page{padding:28px;background:var(--av-card);border:1px solid var(--av-line);border-radius:4px;box-shadow:0 12px 30px #19365c10;min-height:680px;min-width:0}
+.aerp-sheet-title{display:flex;gap:12px;align-items:center;padding-bottom:18px;margin-bottom:18px;border-bottom:2px solid var(--cor-acao);color:var(--cor-link)}.aerp-sheet-title .aerp-field{flex:1;margin:0}.aerp-sheet-title .aerp-field-label{font-size:10px;color:var(--av-muted)}
+#aerp-app .aerp-report-page .aerp-sheet-title input{font-size:clamp(18px,2vw,24px);line-height:1.4;font-weight:750}
+#aerp-app .aerp-sheet-title input{font:700 22px/1.3 var(--av-display,system-ui);border:0;border-bottom:1px solid transparent;border-radius:0;padding:3px 0;background:transparent;box-shadow:none;color:var(--av-ink);min-height:38px;width:100%}#aerp-app .aerp-sheet-title input:focus{border-bottom-color:var(--cor-acao);outline-offset:4px}
+#aerp-app .aerp-composer-100 .aerp-composer-paper{box-shadow:none;border:0;border-radius:0;padding:0;min-height:400px;background:transparent}
+#aerp-app .aerp-composer-100 .aerp-composer-contents{border:0;padding:15px;background:transparent;gap:12px}
+.aerp-sheet-inspector{margin:0 0 18px;border:1px solid color-mix(in srgb,var(--cor-acao) 30%,var(--av-line));border-radius:13px;background:color-mix(in srgb,var(--cor-acao) 4%,var(--av-card))}.aerp-sheet-inspector>summary{display:flex;align-items:center;gap:8px;padding:11px 14px;cursor:pointer;font-size:11px;font-weight:650;color:var(--av-blue-text,var(--cor-link))}.aerp-sheet-inspector>summary svg{width:14px;height:14px}
+.aerp-sheet-inspector .aerp-composer-fields{gap:12px}.aerp-sheet-inspector .aerp-composer-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:0}.aerp-sheet-inspector .aerp-composer-filters>summary{grid-column:1/-1;font-size:11px}.aerp-sheet-inspector .aerp-composer-filters>.aerp-field{margin:0}.aerp-sheet-inspector .aerp-composer-columns{grid-column:1/-1}
+#aerp-app .aerp-composer-100 .aerp-composer-blank{background:var(--paper-grid);background-size:24px 24px;min-height:390px;border:1px dashed var(--av-line);padding:42px 22px;align-content:center;gap:12px}
+.aerp-composer-blank h3{font-size:20px;color:var(--av-ink)}.aerp-composer-blank p{font-size:12px;max-width:35ch;line-height:1.7}.aerp-sheet-empty-mark{position:relative;display:grid;place-items:center;width:62px;height:72px;margin-bottom:12px;border:1px solid #698fdb66;border-radius:10px;background:var(--av-card);color:var(--cor-link);box-shadow:6px 6px 0 #698fdb0c}.aerp-sheet-empty-mark svg{width:28px;height:28px}.aerp-sheet-empty-mark i{position:absolute;right:9px;top:8px;width:8px;height:8px;background:var(--cor-linha);clip-path:polygon(0 0,100% 100%,0 100%)}.aerp-sheet-empty-lines{display:grid;gap:7px;width:80%;max-width:220px;margin-top:16px}.aerp-sheet-empty-lines i{display:block;height:5px;background:#698fdb10;border-radius:8px}.aerp-sheet-empty-lines i:nth-child(2){width:75%}.aerp-sheet-empty-lines i:nth-child(3){width:90%}
+#aerp-app .aerp-composer-100>.aerp-composer-footer{background:var(--av-card);border:1px solid var(--av-line);padding:12px;border-radius:14px;position:sticky;bottom:0;z-index:4}
+@media(max-width:900px){#aerp-app .aerp-composition-dialog .aerp-composer-100{grid-template-columns:minmax(0,1fr);padding:12px}#aerp-app .aerp-composer-100 .aerp-composer-controls{display:grid;position:static;order:2}#aerp-app .aerp-composer-100 .aerp-composer-canvas{order:1}#aerp-app .aerp-composer-100 .aerp-composer-palette{max-height:340px}.aerp-report-page{padding:18px;min-height:520px}.aerp-sheet-title input{font-size:19px}.aerp-sheet-toolbar{gap:12px}.aerp-sheet-toolbar select{max-width:160px}.aerp-sheet-inspector .aerp-composer-filters{grid-template-columns:minmax(0,1fr)}#aerp-app .aerp-composer-100>.aerp-document-status{order:3}#aerp-app .aerp-composer-100>.aerp-composer-footer{order:4}}
+@media(max-width:430px){.aerp-report-page{padding:12px}.aerp-sheet-toolbar>div{width:100%;justify-content:space-between}.aerp-sheet-title{gap:8px}.aerp-sheet-title>svg{display:none}#aerp-app .aerp-composer-100 .aerp-composer-blank{padding:28px 12px;min-height:320px}}
+@media(max-width:430px){.aerp-sheet-toolbar>div{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.aerp-sheet-toolbar select{max-width:100%;width:100%}}

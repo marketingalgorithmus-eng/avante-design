@@ -47,6 +47,13 @@
 <link rel="stylesheet" href="/assets/simbolos-avante.css">
 <link rel="stylesheet" href="/assets/telas.css">
 <link rel="stylesheet" href="/assets/hera.css">
+<!-- Grupo Empresarial: groups.css é o original; o design novo dele fica em grupo-empresarial.css. -->
+<link rel="stylesheet" href="/assets/groups.css">
+<link rel="stylesheet" href="/assets/grupo-empresarial.css">
+<link rel="stylesheet" href="/assets/grupo-painel.css">
+<!-- Símbolo e cor em cada opção dos filtros do financeiro -->
+<link rel="stylesheet" href="/assets/filtros-visuais.css">
+<link rel="stylesheet" href="/assets/periodo.css">
 <script>try {
             document.documentElement.dataset.avanteTheme = localStorage.getItem('avante-theme') === 'dark' ? 'dark' : 'light';
         } catch (_) {}</script>
@@ -98,11 +105,19 @@ __PDV_SCRIPTS__
 <script src="/assets/investments.js" defer></script>
 <script src="/assets/fixed-assets.js" defer></script>
 <script src="/assets/financial-registers.js" defer></script>
+<script src="/assets/groups.js" defer></script>
+<!-- Painel de controle do grupo: precisa vir depois de groups.js e antes de app.js. -->
+<script src="/assets/grupo-painel.js" defer></script>
+<script src="/assets/workspace-state.js" defer></script>
 <script src="/assets/app.js" defer></script>
 <script src="/assets/meu-design.js" defer></script>
 <script src="/assets/novo-visual.js" defer></script>
 <script src="/assets/simbolos-avante.js" defer></script>
 <script src="/assets/telas.js" defer></script>
+<script src="/assets/filtros-visuais.js" defer></script>
+<script src="/assets/periodo.js" defer></script>
+<script src="/assets/data-unica.js" defer></script>
 <script src="/assets/hera.js" defer></script>
+<script src="/assets/grupo-empresarial.js" defer></script>
 </body>
 </html>

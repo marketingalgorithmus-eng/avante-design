@@ -36,23 +36,80 @@ window.AERP_BANKING=function(ui){
             amount!==0?icon(amount>0?'moneyIn':'moneyOut'):null,
             el('strong',{},(amount<0?'−':amount>0?'+':'')+money(Math.abs(amount))));
     }
+        async function payOnBehalf(line,target,refresh,useShared=null){
+            const ticket=epoch,host=el('div',{class:'aerp-on-behalf'},skeleton('table'));
+            const popup=modal('Pagamento por outra empresa / CPF',host,true);
+            let searchTimer=null,serial=0;
+            const valid=()=>ticket===epoch&&popup.dialog.open;
+            const load=async(query='')=>{
+                const at=++serial;
+                const options=await api('finance/bank-transactions/'+line.id+'/on-behalf?'+new URLSearchParams({beneficiary_company_id:target,search:query}));
+                if(!valid()||at!==serial)return;
+                const search=input(null,query,'search',{placeholder:'Buscar conta a pagar pela descrição',maxlength:100,'aria-label':'Buscar conta a pagar'});
+                const exact=options.items.filter(part=>part.remaining_cents===options.amount_cents),suggested=exact.length===1?exact[0].id:options.items.length===1?options.items[0].id:options.items.length?'':0;
+                const selector=select('installment_id',[['','Selecione a conta a pagar'],[0,'Registrar um novo pagamento'],...options.items.map(part=>[part.id,part.label+' · '+day(part.due_on)+' · '+money(part.remaining_cents)])],suggested);selector.required=true;
+                const category=select('category_id',[[0,'Selecione'],...options.operations.map(c=>[c.id,c.name])]),center=select('cost_center_id',[[0,'Selecione'],...options.centers.map(c=>[c.id,c.name])],options.centers.length===1?options.centers[0].id:0);
+                category.required=true;center.required=true;
+                const centerSummary=el('p',{class:'aerp-section-hint'});
+                const fields=el('div',{class:'aerp-fields'},field('Descrição',input('label',line.description||'','text',{required:true,maxlength:190}),true),field('Operação financeira',category,true),field('Centro de custo',center,true),field('Competência',input('competence_on',String(line.posted_on).slice(0,10),'date',{required:true}),true));
+                const principal=input('principal',(options.amount_cents/100).toFixed(2),'text',{required:true,inputmode:'decimal'});
+                const extras=el('details',{class:'aerp-finance-optional aerp-wide'},el('summary',{},'Desconto, juros, multa ou tarifa'),el('div',{class:'aerp-fields'},...['discount','interest','penalty','fee'].map((key,i)=>field(['Desconto','Juros','Multa','Tarifa'][i],input(key,'0,00','text',{inputmode:'decimal'}),true))));
+                const form=el('form',{class:'aerp-on-behalf-form'},el('div',{class:'aerp-on-behalf-route'},el('span',{},icon('bank'),state.session.company.name),icon('arrow'),el('strong',{},options.company.name),el('b',{},money(options.amount_cents))),el('p',{class:'aerp-section-hint'},'A saída permanece na conta que pagou. A conta a pagar e seu centro de custo pertencem à empresa beneficiada.'),field('Localizar conta a pagar',search,true),field('Conta a pagar',selector,true),fields,field('Valor principal',principal,true),extras);
+                const duplicate=el('label',{class:'aerp-wide aerp-inline-warning'},input('ack_existing','1','checkbox',{required:true}),' Conferi as contas existentes e preciso registrar um novo pagamento.');
+                const sync=()=>{const create=selector.value==='0';duplicate.hidden=!create||!options.has_similar;duplicate.querySelector('input').disabled=duplicate.hidden;fields.hidden=!create;fields.querySelectorAll('input,select').forEach(n=>n.disabled=!create);if(!create){const part=options.items.find(p=>p.id===Number(selector.value));if(part)principal.value=(Math.min(options.amount_cents,part.remaining_cents)/100).toFixed(2);}};
+                form.append(duplicate);selector.addEventListener('change',()=>{sync();const part=options.items.find(p=>p.id===Number(selector.value));centerSummary.textContent=part?'Centro de custo: '+(options.centers.find(c=>c.id===part.cost_center_id)?.name||'Indisponível'):'';});sync();const chosen=options.items.find(p=>p.id===Number(selector.value));centerSummary.textContent=chosen?'Centro de custo: '+(options.centers.find(c=>c.id===chosen.cost_center_id)?.name||'Indisponível'):'';form.insertBefore(centerSummary,fields);
+                const status=el('p',{role:'status',class:'aerp-wide'}),cancel=button('Cancelar',()=>popup.close()),save=el('button',{type:'submit',class:'aerp-button is-primary'},'Confirmar pagamento e conciliar');
+                if(line.possible_duplicate)form.append(el('label',{class:'aerp-wide aerp-inline-warning'},input('ack_duplicate','1','checkbox',{required:true}),' Conferi a possível duplicidade deste extrato'));
+                form.append(status,el('div',{class:'aerp-form-actions'},cancel,save));
+                if(useShared)form.append(button('Usar conta bancária compartilhada',()=>{popup.close();return useShared();},'is-small'));
+                search.addEventListener('input',event=>{if(event.isComposing)return;clearTimeout(searchTimer);searchTimer=setTimeout(()=>load(search.value.trim()).catch(error=>{if(valid())status.textContent=safeMessage(error);}),300);});
+                form.addEventListener('submit',async event=>{
+                    event.preventDefault();if(state.busy||!valid()||!form.reportValidity())return;
+                    const values=Object.fromEntries(new FormData(form)),part=options.items.find(p=>p.id===Number(selector.value));
+                    let payload;try{payload={version:line.version,beneficiary_company_id:target,confirmed:true,ack_existing:values.ack_existing==='1',ack_duplicate:values.ack_duplicate==='1',principal_cents:cents(values.principal),discount_cents:cents(values.discount||'0'),interest_cents:cents(values.interest||'0'),penalty_cents:cents(values.penalty||'0'),fee_cents:cents(values.fee||'0')};}catch(error){status.textContent=error.message;return;}
+                    if(part)Object.assign(payload,{installment_id:Number(part.id),installment_version:Number(part.version)});
+                    else Object.assign(payload,{label:values.label.trim(),category_id:Number(values.category_id),cost_center_id:Number(values.cost_center_id),competence_on:values.competence_on});
+                    if(payload.principal_cents-payload.discount_cents+payload.interest_cents+payload.penalty_cents+payload.fee_cents!==options.amount_cents){status.textContent='Principal, descontos e acréscimos precisam fechar com o valor do extrato.';return;}
+                    state.busy=true;save.disabled=true;cancel.disabled=true;popup.dialog.dataset.busy='1';form.classList.add('is-saving');
+                    try{await api('finance/bank-transactions/'+line.id+'/on-behalf','POST',payload);if(valid()){state.busy=false;delete popup.dialog.dataset.busy;popup.dialog.dataset.dirty='0';popup.close();toast('Pagamento conciliado na conta de origem e registrado na empresa beneficiada.');await refresh();}}
+                    catch(error){if(valid())status.textContent=safeMessage(error);}
+                    finally{state.busy=false;save.disabled=false;cancel.disabled=false;delete popup.dialog.dataset.busy;form.classList.remove('is-saving');}
+                });
+                host.replaceChildren(form);
+            };
+            popup.dialog.addEventListener('close',()=>{++serial;clearTimeout(searchTimer);},{once:true});
+            try{await load();}catch(error){if(valid())host.replaceChildren(el('p',{role:'alert'},safeMessage(error)));}
+        }
+        async function reverseOnBehalf(id,refresh){
+            const line=await api('finance/bank-transactions/'+id),payment=line.on_behalf;
+            if(!payment?.can_reverse){toast('É necessário acesso de gestão às duas empresas.',true);return;}
+            return formModal('Desfazer pagamento por outra empresa',[
+                el('p',{class:'aerp-wide'},'A conciliação e os dois lados do registro serão revertidos. A conta a pagar voltará a ficar aberta. Este comando não movimenta dinheiro no banco.'),
+                field('Motivo',input('reason','','text',{required:true,maxlength:190}),true)
+            ],values=>api('finance/bank-transactions/'+id+'/on-behalf/void','POST',{version:line.version,beneficiary_company_id:payment.beneficiary_company_id,reason:values.reason.trim()}),{refresh:false,submitLabel:'Desfazer os registros',onSuccess:refresh});
+        }
     async function render(){
         const current=epoch;
         if(company!==state.session.company.id){company=state.session.company.id;accountId='0';}
-        const requested=seed;seed=null;
+        const remembered=ui.workspaceState?.get('bank_reconciliation')||{};
+        const seeded=Boolean(seed);const requested=seed||{accountId:remembered.account_id,from:remembered.from,to:remembered.to};seed=null;
         const accounts=await api('finance/accounts?options=1&per_page=100');if(current!==epoch)return el('div');
-        const picker={select:select('account_id',[[0,'Todas as contas'],...accounts.items.map(a=>[a.id,a.name])],accounts.items.some(a=>a.id===Number(requested?.accountId))?requested.accountId:accountId)};
+        const restricted=Array.isArray(state.session.account_ids);
+        if(restricted&&!accounts.items.some(a=>String(a.id)===String(accountId)))accountId=String(accounts.items[0]?.id||0);
+        const picker={select:select('account_id',[...(!restricted?[[0,'Todas as contas']]:[]),...accounts.items.map(a=>[a.id,a.name])],accounts.items.some(a=>a.id===Number(requested?.accountId))?requested.accountId:accountId)};
         picker.node=ui.bankSelect(picker.select,id=>accounts.items.find(a=>String(a.id)===id)?.bank_code);
         const bankSelected=()=>accounts.items.some(a=>a.id===Number(picker.select.value)&&a.kind==='bank'&&a.status==='active');
         const cashSelected=()=>accounts.items.some(a=>a.id===Number(picker.select.value)&&a.kind==='cash');
         const from=input('from',requested?.from||periodStart(),'date',{required:true,max:today()}),to=input('to',requested?.to||today(),'date',{required:true,max:today()});
         const reviewTabs=[['all','Extrato geral'],['pending','A conferir'],['reviewed','Conferidos']];
         const situation=select('status',reviewTabs);
-        situation.value=cashSelected()?'all':'pending';
+        situation.value=cashSelected()?'all':(['all','pending','reviewed'].includes(remembered.status)?remembered.status:'pending');
         const result=el('div',{class:'aerp-async-result'}),report=button(el('span',{class:'aerp-button-content'},icon('reports'),'Relatório desta consulta',icon('arrow')),()=>{if(loaded)openFinanceReport('finance_general_statement',{account_id:loaded.account.id,from:loaded.period.from,to:loaded.period.to});},'is-small aerp-page-link',{disabled:true});
-        let sequence=0,loaded=null,activeImport=null;
+        report.hidden=restricted;
+        let sequence=0,loaded=null,activeImport=null,restored=false;
+        const remember=page=>ui.workspaceState?.set('bank_reconciliation',{account_id:picker.select.value,from:from.value,to:to.value,status:situation.value,page});
         const load=async(page=1,soft=false,previousPositions=null)=>{
-            cardCleanup?.();cardCleanup=null;read?.abort();read=new AbortController();const seq=++sequence;accountId=picker.select.value;report.disabled=true;if(!soft)result.replaceChildren(skeleton('table',5,6));result.setAttribute('aria-busy','true');
+            const workPosition=soft||restored?window.scrollY:remembered.scroll;remember(page);cardCleanup?.();cardCleanup=null;read?.abort();read=new AbortController();const seq=++sequence;accountId=picker.select.value;report.disabled=true;if(!soft)result.replaceChildren(skeleton('table',5,6));result.setAttribute('aria-busy','true');
             if(activeImport&&(activeImport.account!==accountId||activeImport.from!==from.value||activeImport.to!==to.value))activeImport=null;
             try{
                 const data=await api('finance/bank-transactions?'+new URLSearchParams({account_id:accountId,from:from.value,to:to.value,status:situation.value,view:'combined',page:String(page),per_page:'25',...(activeImport?{import_id:String(activeImport.id)}:{})}),'GET',undefined,false,{signal:read.signal});
@@ -97,7 +154,7 @@ window.AERP_BANKING=function(ui){
                     el('span',{class:'aerp-statement-period'},day(data.period.from)+' a '+day(data.period.to))),opening,
                     data.account.kind==='cash'?el('p',{class:'aerp-cash-statement-note'},icon('info'),'Saldo após cada movimento, do mais recente ao mais antigo.'):null,
                     reconciliationCards(data.items,seq),closing,paging(data,load)),...(notes?[notes]:[]));
-                motion(result);
+                motion(result);restored=true;if(Number.isFinite(workPosition))requestAnimationFrame(()=>{if(current===epoch&&seq===sequence&&result.isConnected)window.scrollTo({top:workPosition,behavior:'instant'});});
             if(previousPositions&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
                     for(const node of result.querySelectorAll('[data-bank-id]')){
                         const before=previousPositions.get(node.dataset.bankId),rect=node.getBoundingClientRect();
@@ -142,7 +199,7 @@ window.AERP_BANKING=function(ui){
                         el('div',{class:'aerp-cash-statement-copy'},el('strong',{},row.description),components(row)),
                         statementAmount(row.amount_cents),
                         el('div',{class:'aerp-cash-statement-balance','data-tone':row.balance_after_cents<0?'negative':'positive'},el('small',{},'Saldo após'),el('strong',{},money(row.balance_after_cents))),
-                        row.title_id?button(icon('eye'),()=>ui.titleDetail(row.title_id,null,refresh),'aerp-icon-button',{'aria-label':'Abrir '+row.description}):null));
+                        row.transfer_id?button(icon('edit'),()=>ui.transferDetail(row.transfer_id,refresh),'aerp-icon-button',{'aria-label':'Abrir transferência'}):row.title_id?button(icon('edit'),()=>ui.editMovement(row,refresh),'aerp-icon-button',{'aria-label':'Abrir '+row.description}):null));
                     continue;
                 }
                 const bank=['bank','bank_erp'].includes(row.source);
@@ -165,7 +222,9 @@ window.AERP_BANKING=function(ui){
                     action.hidden=true;
                     right.append(...[el('header',{},icon('orders'),'Lançamento do Avante'),el('h3',{},row.description),statementAmount(row.amount_cents),components(row),
                         el('footer',{class:'aerp-row-actions'},
-                            bank?button([icon('eye'),'Completar informações'],()=>detail(row.id),'is-small'):row.title_id?button('Abrir lançamento',()=>ui.titleDetail(row.title_id,null,refresh),'is-small'):status(row),
+                            bank?button([icon('eye'),'Completar informações'],()=>detail(row.id),'is-small'):row.transfer_id?button([icon('edit'),'Transferência'],()=>ui.transferDetail(row.transfer_id,refresh),'is-small'):row.title_id?button([icon('edit'),'Corrigir lançamento'],()=>ui.editMovement(row,refresh),'is-small'):status(row),
+                            bank&&row.status==='matched'&&!row.paid_on_behalf&&can('finance_manage')?button([icon('edit'),'Corrigir origem'],()=>correctOrigin(row.id),'is-small aerp-action-detail'):null,
+                            bank&&row.status==='matched'&&can('finance_manage')?button([icon('undo'),row.paid_on_behalf?'Desfazer pagamento':'Desfazer vínculo'],()=>row.paid_on_behalf?reverseOnBehalf(row.id,()=>load(loaded?.page||1,true)):quickUnmatch(row.id),'is-small aerp-action-danger'):null,
                             bank&&row.has_allocation?button([icon('split'),'Ver rateio'],()=>openAllocation(row.id),'is-small aerp-action-allocate'):null)].filter(Boolean));
                     continue;
                 }
@@ -183,7 +242,7 @@ window.AERP_BANKING=function(ui){
                     const tools=el('div',{class:'aerp-pair-tools'},
                         button([icon('search'),'Buscar lançamento'],search,'is-small aerp-action-search',{disabled:scopeBusy||Boolean(scopeError)}),
                         button(mode==='new'?'Usar lançamento existente':'Novo lançamento',()=>{mode=mode==='new'?'existing':'new';draw();},'is-small aerp-action-create'),
-                        button([icon('bank'),'Nova transferência'],()=>ui.transferForm(),'is-small aerp-action-transfer'));
+                        button([icon('bank'),'Nova transferência'],()=>ui.transferForm(null,{onSuccess:()=>load(loaded?.page||1,true)}),'is-small aerp-action-transfer'));
                     const body=el('div',{class:'aerp-pair-body'});
                     if(mode==='existing'){
                         const suggestions=el('div',{class:'aerp-pair-suggestions'},line.matches.length?el('small',{},'Selecione o lançamento que corresponde ao extrato'):muted('Busque o lançamento ou registre o que falta.'),...line.matches.map(candidate));
@@ -261,8 +320,13 @@ window.AERP_BANKING=function(ui){
                         }
                     }finally{state.busy=false;}
                 }
-                async function scopeChanged(){
-                    const ticket=++scopeTicket,target=Number(companySelect.value);scopeBusy=true;scopeError='';selected=null;draw();
+                async function scopeChanged(useShared=false){
+                    const targetCompany=Number(companySelect.value);
+                    if(direction==='expense'&&targetCompany!==company&&useShared!==true){
+                        const picked=targetCompany;companySelect.value=String(company);
+                        return payOnBehalf(line,picked,()=>load(loaded?.page||1,true),()=>{companySelect.value=String(picked);return scopeChanged(true);});
+                    }
+                    const ticket=++scopeTicket,target=targetCompany;scopeBusy=true;scopeError='';selected=null;draw();
                     try{
                         const [fresh,opts]=await Promise.all([api('finance/bank-transactions/'+row.id+'?target_company_id='+target),options(direction,target)]);
                         if(!alive()||ticket!==scopeTicket)return;
@@ -506,12 +570,29 @@ window.AERP_BANKING=function(ui){
             const center=remotePicker('finance/centers','','cost_center_id',centers.items,'Sem centro de custo');
             finishForm('Registrar movimento que falta no financeiro',[el('div',{class:'aerp-wide aerp-form-context'},line.description+' · '+money(line.amount_cents)),field('Descrição no financeiro',input('label','','text',{maxlength:190,placeholder:'Ex.: tarifa da conta'}),false,{tooltip:'Deixe vazio para usar uma referência ao movimento importado. A descrição original do banco continua preservada.'}),field('Categoria',category.node,true),field('Data de competência',input('competence_on',String(line.posted_on).slice(0,10),'date',{required:true}),true),field('Centro de custo',center.node),duplicateField(line),(line.matches.length||line.candidate_limit)?field('Conferi os lançamentos existentes e preciso criar um novo',input('ack_existing','1','checkbox',{required:true}),true):null],values=>api('finance/bank-transactions/'+line.id+'/record','POST',{version:line.version,category_id:Number(values.category_id),cost_center_id:Number(values.cost_center_id||0),label:values.label.trim(),competence_on:values.competence_on,ack_existing:Boolean(values.ack_existing),ack_duplicate:Boolean(values.ack_duplicate)}),'Registrar e conciliar');
         }
+        async function correctOrigin(id){
+            const current=epoch,line=await api('finance/bank-transactions/'+id);if(current!==epoch)return;
+            const items=line.origins||[],show=origin=>origin.kind==='transfer'?ui.transferDetail(origin.id,refresh):ui.titleDetail(origin.id);
+            if(items.length===1)return show(items[0]);
+            if(!items.length){toast('Abra as informações do movimento para revisar o vínculo.');return detail(id);}
+            const popup=modal('Qual registro deseja corrigir?',el('div',{class:'aerp-group-requests'},...items.map(origin=>button([icon('edit'),origin.label],()=>{popup.close();return show(origin);}))),true);
+        }
+        async function quickUnmatch(id){
+            const current=epoch,line=await api('finance/bank-transactions/'+id);if(current!==epoch)return;
+            if(line.status!=='matched'){toast('A conferência mudou. Atualize a consulta.');return;}
+            return finishForm('Desfazer vínculo do extrato',[
+                el('p',{class:'aerp-wide'},day(line.posted_on)+' · '+line.description+' · '+money(line.amount_cents)),
+                el('p',{class:'aerp-wide'},'O movimento volta à conferência. Os registros financeiros são preservados e podem ser corrigidos pela origem.'),
+                field('Motivo',input('reason','','text',{required:true,maxlength:190}),true)
+            ],v=>api('finance/bank-transactions/'+line.id+'/unmatch','POST',{version:line.version,reason:v.reason.trim()}),'Desfazer vínculo');
+        }
         async function detail(id,focusSearch=false){
             try{
                 const line=await api('finance/bank-transactions/'+id);if(current!==epoch)return;
                 if(line.status==='pending'&&can('finance_manage')&&!line.possible_duplicate&&!line.duplicates?.length)return linkForm(line,focusSearch);
                 const content=el('div',{class:'aerp-bank-detail','data-tone':line.amount_cents>0?'income':'outgoing'},el('div',{class:'aerp-bank-entry-head'},status(line),el('strong',{class:line.amount_cents<0?'aerp-debit':'aerp-credit'},money(line.amount_cents))),el('p',{},day(line.posted_on)),el('h3',{},line.description),line.possible_duplicate?el('p',{class:'aerp-inline-warning'},'Outro arquivo contém um movimento semelhante. Confira antes de confirmar.'):null,line.note?el('p',{},'Observação interna: '+line.note):null,line.review_reason?el('p',{},'Motivo da conferência: '+line.review_reason):null);
                 const popup=modal('Conferir movimento do banco',content,true);
+                if(line.on_behalf){content.append(el('section',{class:'aerp-on-behalf-route'},icon('company'),el('strong',{},line.on_behalf.company_name?'Pagamento de '+line.on_behalf.company_name:'Pagamento por outra empresa'),line.on_behalf.can_reverse?button([icon('undo'),'Desfazer pagamento'],()=>{popup.close();return reverseOnBehalf(line.id,()=>load(loaded?.page||1,true));},'is-small'):null));}
                 if(line.assignment){
                     content.append(el('section',{class:'aerp-assignment-status'},icon('company'),el('strong',{},'Atribuído a '+line.assignment.company_name),muted(line.assignment.returnable?'O movimento pode voltar à conferência da empresa de origem.':'Para devolver à origem, desfaça o vínculo e revise a baixa e o rateio na empresa de destino.'),button('Devolver à origem',()=>{popup.close();finishForm('Devolver movimento à origem',[field('Motivo',input('reason','','text',{required:true,maxlength:190}),true)],values=>api('finance/bank-transactions/'+line.id+'/assignment/return','POST',{version:line.version,reason:values.reason}),'Devolver à conferência');},'is-small aerp-action-detail',{disabled:!line.assignment.returnable})));
                 }
@@ -625,12 +706,13 @@ window.AERP_BANKING=function(ui){
         }
         const importButton=can('finance_manage')?button(el('span',{class:'aerp-button-content'},icon('download'),'Importar extrato'),upload,'is-primary'):null;
         const historyButton=button('Arquivos importados',history,'is-small');
-        const toolbar=el('div',{class:'aerp-bank-toolbar'},el('div',{},importButton,can('finance_manage')?button([icon('plus'),'Registrar movimento'],recordAdditional,'is-small aerp-action-soft',{'data-tone':'bank'}):null,historyButton),report);
+        const consolidated=feature('reports')&&can('report_read')&&state.session.role==='owner'?button([icon('reports'),'Extrato consolidado'],()=>openFinanceReport('finance_statement',{account_id:picker.select.value,from:from.value,to:to.value,scope:'shared'}),'is-small'):null;
+        const toolbar=el('div',{class:'aerp-bank-toolbar'},el('div',{},importButton,can('finance_manage')?button([icon('plus'),'Registrar movimento'],recordAdditional,'is-small aerp-action-soft',{'data-tone':'bank'}):null,historyButton),el('div',{},consolidated,report));
         const filterStatus=field('Conferência',situation);filterStatus.hidden=true;
         const form=el('form',{class:'aerp-bank-filters'},field('Conta',picker.node,false),field('De',from),field('Até',to),filterStatus,el('button',{type:'submit',class:'aerp-button'},'Consultar'));
         let reviewStatus=situation.value;
         const tabs=ui.segmented(reviewTabs,situation.value,value=>{reviewStatus=value;situation.value=value;return load();},'Conferência dos movimentos','aerp-bank-tabs aerp-segmented-wide aerp-bank-underline');
-        const syncAccount=()=>{tabs.hidden=cashSelected();if(importButton)importButton.hidden=cashSelected();historyButton.hidden=cashSelected();};
+        const syncAccount=()=>{if(consolidated)consolidated.hidden=!accounts.items.some(a=>String(a.id)===picker.select.value&&Number(a.shared)===1);tabs.hidden=cashSelected();if(importButton)importButton.hidden=cashSelected();historyButton.hidden=cashSelected();};
         syncAccount();
         form.addEventListener('submit',event=>{event.preventDefault();load();});picker.select.addEventListener('change',()=>{
             syncAccount();
@@ -638,7 +720,7 @@ window.AERP_BANKING=function(ui){
             else situation.value=reviewStatus;
             load();
         });situation.addEventListener('change',()=>load());
-        load();
+        load(seeded?1:remembered.page||1);
         if(requested?.id){if(requested.action==='allocation')openAllocation(requested.id);else detail(requested.id);}
         return el('div',{class:'aerp-banking'},toolbar,tabs,form,result);
     }

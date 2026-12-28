@@ -1,0 +1,68 @@
+/* Avante Lab: campo "Período" (periodo.js). Cores só de paleta-avante.css. */
+html:root:not(#x#x#x) #aerp-app#aerp-app .aerp-bank-filters[data-periodo] {
+  display: flex; flex-wrap: wrap; align-items: end; gap: 14px;
+  > .aerp-field { flex: 1 1 260px; min-width: 0; max-width: 460px; margin: 0; }
+  > .aerp-field[hidden], > .pd-original { display: none; }
+  .pd-botao {
+    position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin: 0; padding: 5px 34px 5px 6px; border: 1px solid var(--cor-linha-campo); border-radius: 12px; background: var(--cor-campo); color: var(--cor-texto); text-align: left; cursor: pointer; transition: border-color .16s ease;
+    &:hover, &[aria-expanded=true] { border-color: var(--cor-link); }
+    &:focus-visible { outline: 2px solid var(--cor-link); outline-offset: 2px; }
+    &::before { content: ""; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--fin-ambar); }
+    .pd-textos::before { content: ""; position: absolute; left: 13px; top: calc(50% - 11px); width: 22px; height: 22px; background: var(--fin-ambar-forte); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 11h28q3 0 3 3v24q0 3-3 3H10q-3 0-3-3V14q0-3 3-3zM15 6v9M33 6v9M7 21h34'/%3E%3C/svg%3E") center / contain no-repeat; }
+    &::after { content: ""; position: absolute; right: 14px; top: calc(50% - 7px); width: 9px; height: 9px; border: solid var(--cor-texto-2); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .18s ease, translate .18s ease; }
+    &[aria-expanded=true]::after { rotate: 225deg; translate: 0 5px; }
+  }
+  .pd-textos { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; line-height: 1.25; }
+  .pd-textos strong { font-size: 14px; font-weight: 600; color: var(--cor-texto); }
+  .pd-textos small { font-size: 13px; color: var(--cor-texto-2); }
+
+  .pd-painel {
+    position: fixed; inset: auto; margin: 0; width: max-content; max-width: calc(100vw - 24px); padding: 0; overflow: auto; border: 1px solid var(--cor-linha); border-radius: 18px; background: var(--cor-campo); box-shadow: 0 12px 30px var(--cor-sombra); color: var(--cor-texto);
+    button { margin: 0; border: 0; background: none; color: inherit; font: inherit; box-shadow: none; cursor: pointer; }
+    button:focus-visible { outline: 2px solid var(--cor-link); outline-offset: 1px; }
+  }
+  .pd-painel:popover-open { display: grid; grid-template-columns: 176px 316px; }
+  .pd-atalhos { display: flex; flex-direction: column; gap: 2px; padding: 12px 10px; border-right: 1px solid var(--cor-linha);
+    button { min-height: 42px; padding: 8px 12px; border-radius: 11px; font-size: 14px; font-weight: 500; text-align: left; transition: background-color .12s ease; }
+    button:hover { background: var(--cor-selecao); }
+    button[aria-pressed=true] { background: var(--cor-selecao); color: var(--cor-link); font-weight: 700; }
+  }
+  .pd-calendario { padding: 14px 18px 16px; }
+  .pd-digitar { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--cor-texto-2);
+    input { flex: 1; width: 0; min-width: 0; min-height: 42px; margin: 0; padding: 6px 8px; border: 1px solid var(--cor-linha-campo); border-radius: 11px; background: var(--cor-campo); color: var(--cor-texto); font-size: 14px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+    input[aria-invalid] { border-color: var(--cor-erro-solido); }
+  }
+  .pd-dica { min-height: 18px; margin: 8px 0 10px; font-size: 12.5px; line-height: 18px; color: var(--cor-texto-2); }
+  .pd-dica.is-erro { color: var(--fin-coral-forte); font-weight: 600; }
+  .pd-mes { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;
+    strong { font-size: 15px; font-weight: 700; }
+    strong::first-letter { text-transform: uppercase; }
+  }
+  .pd-seta { position: relative; width: 40px; height: 40px; border-radius: 11px;
+    &:hover:not(:disabled) { background: var(--cor-selecao); }
+    &::before { content: ""; position: absolute; left: 17px; top: 15px; width: 9px; height: 9px; border: solid var(--cor-link); border-width: 0 0 2px 2px; rotate: 45deg; }
+    &.pd-depois::before { left: 13px; rotate: 225deg; }
+    &:disabled { opacity: .35; cursor: default; }
+  }
+  .pd-grade [role=row] { display: grid; grid-template-columns: repeat(7, 40px); margin-bottom: 2px; }
+  .pd-semana span { display: grid; place-items: center; height: 30px; font-size: 12px; font-weight: 600; color: var(--cor-texto-2); }
+  .pd-grade [role=gridcell] { display: block; height: 38px;
+    button { position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border-radius: 11px; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    button:hover:not(:disabled) { background: var(--cor-selecao); }
+    button:disabled { color: var(--cor-desligado-texto); opacity: .6; cursor: default; }
+    button[aria-current]::after { content: ""; position: absolute; bottom: 4px; width: 14px; height: 2px; border-radius: 2px; background: currentColor; }
+    &.is-dentro { background: var(--cor-selecao); }
+    &.is-dentro:first-child, &.is-inicio { border-radius: 11px 0 0 11px; }
+    &.is-dentro:last-child, &.is-fim { border-radius: 0 11px 11px 0; }
+    &.is-inicio.is-fim, &.is-inicio:last-child, &.is-fim:first-child { border-radius: 11px; }
+    &:is(.is-inicio, .is-fim) button, &:is(.is-inicio, .is-fim) button:hover:not(:disabled) { background: var(--cor-acao); color: var(--cor-acao-texto); font-weight: 700; }
+  }
+  @media (max-width: 560px) {
+    .pd-painel:popover-open { grid-template-columns: minmax(0, 1fr); width: calc(100vw - 24px); inset: auto 12px 12px; max-height: calc(100dvh - 24px); }
+    .pd-atalhos { flex-flow: row wrap; gap: 6px; padding: 12px; border-right: 0; border-bottom: 1px solid var(--cor-linha); button { min-height: 40px; padding: 6px 12px; border: 1px solid var(--cor-linha); } }
+    .pd-calendario { padding: 12px; }
+    .pd-grade [role=row] { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: no-preference) { .pd-painel:popover-open { animation: pd-abre .15s cubic-bezier(.22, 1, .36, 1); } }
+}
+@keyframes pd-abre { from { opacity: 0; translate: 0 -5px; } }

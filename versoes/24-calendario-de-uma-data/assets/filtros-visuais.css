@@ -1,0 +1,103 @@
+/* Avante Lab: filtros do financeiro com símbolo e cor em cada opção (Situação, Data de referência e Período).
+   Só visual: os campos, valores e teclado são os originais. Navegador sem "base-select" mostra a lista comum. Cores só de paleta-avante.css. */
+html:root:not(#x#x#x) #aerp-app#aerp-app :is(.aerp-finance-filter-main, .aerp-finance-optional .aerp-picker, .aerp-bank-filters) {
+  &.aerp-finance-filter-main { align-items: end; }
+  [name=status] option[value="open"], [name=status]:has(option[value="open"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 7a17 17 0 1 0 0 34 17 17 0 0 0 0-34M24 14v11l8 5'/%3E%3C/svg%3E"); --tom: var(--fin-ambar); --forte: var(--fin-ambar-forte); }
+  [name=status] option[value="active"], [name=status]:has(option[value="active"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 6l18 9-18 9-18-9zM6 24l18 9 18-9M6 32l18 9 18-9'/%3E%3C/svg%3E"); --tom: var(--fin-azul); --forte: var(--fin-azul-forte); }
+  [name=status] option[value="partial"], [name=status]:has(option[value="partial"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 7a17 17 0 1 0 0 34 17 17 0 0 0 0-34'/%3E%3Cpath d='M24 7a17 17 0 0 1 0 34z' fill='%23000' stroke='none'/%3E%3C/svg%3E"); --tom: var(--fin-violeta); --forte: var(--fin-violeta-forte); }
+  [name=status] option[value="overdue"], [name=status]:has(option[value="overdue"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 7l19 33H5zM24 19v10M24 34.500v.5'/%3E%3C/svg%3E"); --tom: var(--fin-coral); --forte: var(--fin-coral-forte); }
+  [name=status] option[value="paid"], [name=status]:has(option[value="paid"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 7a17 17 0 1 0 0 34 17 17 0 0 0 0-34M15.500 24.500l6 6 11.500-13'/%3E%3C/svg%3E"); --tom: var(--fin-verde); --forte: var(--fin-verde-forte); }
+  [name=status] option[value="cancelled"], [name=status]:has(option[value="cancelled"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 7a17 17 0 1 0 0 34 17 17 0 0 0 0-34M17 17l14 14M31 17L17 31'/%3E%3C/svg%3E"); --tom: var(--cor-neutro-fundo); --forte: var(--cor-neutro); }
+  [name=status] option[value="all"], [name=status]:has(option[value="all"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 8h13v13H8zM27 8h13v13H27zM8 27h13v13H8zM27 27h13v13H27z'/%3E%3C/svg%3E"); --tom: var(--fin-azul); --forte: var(--fin-azul-forte); }
+  [name=basis] option[value="due"], [name=basis]:has(option[value="due"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 11h28q3 0 3 3v24q0 3-3 3H10q-3 0-3-3V14q0-3 3-3zM15 6v9M33 6v9M24 20v9M24 34v.5'/%3E%3C/svg%3E"); --tom: var(--fin-ambar); --forte: var(--fin-ambar-forte); }
+  [name=basis] option[value="competence"], [name=basis]:has(option[value="competence"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6h17l8 8v28H12zM29 6v8h8M18 23h13M18 29h13M18 35h7'/%3E%3C/svg%3E"); --tom: var(--fin-violeta); --forte: var(--fin-violeta-forte); }
+  [name=basis] option[value="posted"], [name=basis]:has(option[value="posted"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12h36v24H6zM17 24.500l5 5 9.500-11'/%3E%3C/svg%3E"); --tom: var(--fin-verde); --forte: var(--fin-verde-forte); }
+  [name=period] option[value="all"], [name=period]:has(option[value="all"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 24c-4-6-7-8-10.500-8a8 8 0 0 0 0 16c3.500 0 6.500-2 10.500-8s7-8 10.500-8a8 8 0 0 1 0 16c-3.500 0-6.500-2-10.500-8z'/%3E%3C/svg%3E"); --tom: var(--fin-azul); --forte: var(--fin-azul-forte); }
+  [name=period] option[value="1"], [name=period]:has(option[value="1"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 11h28q3 0 3 3v24q0 3-3 3H10q-3 0-3-3V14q0-3 3-3zM15 6v9M33 6v9'/%3E%3Cpath d='M18 21h12v12H18z' fill='%23000' stroke='none'/%3E%3C/svg%3E"); --tom: var(--fin-azul); --forte: var(--fin-azul-forte); }
+  [name=period] option[value="month"], [name=period]:has(option[value="month"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 11h28q3 0 3 3v24q0 3-3 3H10q-3 0-3-3V14q0-3 3-3zM15 6v9M33 6v9'/%3E%3Cpath d='M13 20h5v5h-5zM21.500 20h5v5h-5zM30 20h5v5h-5zM13 30h5v5h-5zM21.500 30h5v5h-5zM30 30h5v5h-5z' fill='%23000' stroke='none'/%3E%3C/svg%3E"); --tom: var(--fin-azul); --forte: var(--fin-azul-forte); }
+  [name=period] option[value="30"], [name=period]:has(option[value="30"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9h34M15 4v9M33 4v9'/%3E%3Ctext x='24' y='43' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-weight='700' font-size='33' fill='%23000' stroke='none'%3E30%3C/text%3E%3C/svg%3E"); --tom: var(--fin-azul); --forte: var(--fin-azul-forte); }
+  [name=period] option[value="90"], [name=period]:has(option[value="90"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9h34M15 4v9M33 4v9'/%3E%3Ctext x='24' y='43' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-weight='700' font-size='33' fill='%23000' stroke='none'%3E90%3C/text%3E%3C/svg%3E"); --tom: var(--fin-azul); --forte: var(--fin-azul-forte); }
+  [name=period] option[value="custom"], [name=period]:has(option[value="custom"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 11h28q3 0 3 3v24q0 3-3 3H10q-3 0-3-3V14q0-3 3-3zM15 6v9M33 6v9M13 28h22M18 23l-5 5 5 5M30 23l5 5-5 5'/%3E%3C/svg%3E"); --tom: var(--fin-violeta); --forte: var(--fin-violeta-forte); }
+  [name=category_id] option[value="0"], [name=category_id]:has(option[value="0"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 8h13v13H8zM27 8h13v13H27zM8 27h13v13H8zM27 27h13v13H27z'/%3E%3C/svg%3E"); --tom: var(--fin-azul); --forte: var(--fin-azul-forte); }
+  [name=cost_center_id] option[value="0"], [name=cost_center_id]:has(option[value="0"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 8h13v13H8zM27 8h13v13H27zM8 27h13v13H8zM27 27h13v13H27z'/%3E%3C/svg%3E"); --tom: var(--fin-azul); --forte: var(--fin-azul-forte); }
+  [name=account_id] option[value="0"], [name=account_id]:has(option[value="0"]:checked) { --simbolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 8h13v13H8zM27 8h13v13H27zM8 27h13v13H8zM27 27h13v13H27z'/%3E%3C/svg%3E"); --tom: var(--fin-azul); --forte: var(--fin-azul-forte); }
+
+  @supports (appearance: base-select) {
+    select:is([name=status], [name=basis], [name=period], [name=category_id], [name=cost_center_id], [name=account_id]) {
+      &, &::picker(select) { appearance: base-select; }
+      display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 5px 12px 5px 6px; white-space: nowrap; background: var(--cor-campo); color: var(--cor-texto); font-weight: 600; cursor: pointer; transition: border-color .16s ease;
+      /* Quadrado colorido com o símbolo: no campo fechado e em cada opção */
+      &::before, option::before { content: ""; flex: none; width: 36px; height: 36px; border-radius: 10px; }
+      &::before, option::before { background: var(--tom); }
+      &::after, option::after { content: ""; position: absolute; width: 22px; height: 22px; background: var(--forte); mask: var(--simbolo) center / contain no-repeat; pointer-events: none; }
+      position: relative;
+      &::after { left: 13px; top: calc(50% - 11px); }
+      &::picker-icon { content: ""; order: 9; margin-left: auto; width: 9px; height: 9px; margin-bottom: 4px; border: solid var(--cor-texto-2); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .18s ease, margin .18s ease; }
+      &:open::picker-icon { rotate: 225deg; margin-bottom: -5px; }
+      &::picker(select) { min-width: max(anchor-size(width), 230px); max-height: min(430px, 62vh); overflow-y: auto; margin-top: 6px; padding: 6px; border: 1px solid var(--cor-linha); border-radius: 16px; background: var(--cor-campo); box-shadow: 0 12px 30px var(--cor-sombra); color: var(--cor-texto); }
+      option { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px 6px 6px; border-radius: 11px; background: transparent; color: var(--cor-texto); font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color .12s ease; }
+      option::after { left: 13px; top: calc(50% - 11px); }
+      option::checkmark { order: 9; margin-left: auto; content: ""; width: 7px; height: 12px; margin-bottom: 4px; border: solid var(--cor-link); border-width: 0 2px 2px 0; rotate: 45deg; }
+      option:checked { background: var(--cor-selecao); font-weight: 700; }
+      option:is(:hover, :focus-visible) { background: var(--cor-passar); outline: none; }
+      option:checked:is(:hover, :focus-visible) { background: var(--cor-selecao); }
+      option:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: -2px; }
+      /* Conta: o logotipo do banco no lugar do símbolo */
+      &[data-banco]::before, option[data-banco]::before { background: var(--cor-solido-texto); box-shadow: inset 0 0 0 1px var(--cor-linha); }
+      &[data-banco]::after, option[data-banco]::after { width: 26px; height: 26px; left: 11px; top: calc(50% - 13px); border-radius: 6px; background: var(--banco) center / contain no-repeat; mask: none; }
+      @media (prefers-reduced-motion: no-preference) {
+        &::picker(select) { opacity: 0; translate: 0 -6px; transition: opacity .15s ease, translate .18s cubic-bezier(.22, 1, .36, 1), display .18s allow-discrete, overlay .18s allow-discrete; }
+        &:open::picker(select) { opacity: 1; translate: 0 0; }
+        @starting-style { &:open::picker(select) { opacity: 0; translate: 0 -6px; } }
+      }
+    }
+    > input, > .aerp-button { min-height: 48px; }
+    .aerp-bank-select { display: block; padding: 0; border: 0; background: none; }
+    .aerp-bank-select-mark { display: none; }
+  }
+  .aerp-picker-more { margin-top: 8px; }
+}
+/* Pouco espaço (janela estreita ou Hera aberta): a busca desce para a linha de baixo */
+html:root:not(#x#x#x) #aerp-app#aerp-app .aerp-finance-filters { container: filtros / inline-size; }
+@container filtros (max-width: 800px) {
+  html:root:not(#x#x#x) #aerp-app#aerp-app .aerp-finance-filter-main {
+    display: flex; flex-wrap: wrap;
+    > .aerp-field { flex: 1 1 max(160px, 30%); min-width: 0; }
+    > input { flex: 1 1 180px; width: auto; min-width: 0; }
+  }
+}
+/* Busca de operação, centro e conta: sempre aberta, com lupa e resultados na hora */
+html:root:not(#x#x#x) #aerp-app#aerp-app .aerp-finance-optional .aerp-picker-more[data-fv-busca] {
+  border: 0; background: none; overflow: visible;
+  > summary, .aerp-picker-search > button { display: none; }
+  > .aerp-picker-search { position: relative; display: block; margin: 0; padding: 0; max-width: none; }
+  .aerp-picker-search::before { content: ""; position: absolute; z-index: 1; left: 15px; top: 12px; width: 20px; height: 20px; background: var(--cor-texto-2); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 7a14 14 0 1 0 0 28 14 14 0 0 0 0-28M31 31l10 10'/%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; transition: background-color .16s ease; }
+  .aerp-picker-search:focus-within::before { background: var(--cor-link); }
+  .aerp-picker-search > input { width: 100%; min-height: 44px; margin: 0; padding: 8px 14px 8px 46px; border-radius: 12px; font-size: 14px; }
+}
+html:root:not(#x#x#x) #aerp-app#aerp-app .fv-lista {
+  position: fixed; inset: auto; margin: 0; padding: 6px; overflow-y: auto; border: 1px solid var(--cor-linha); border-radius: 16px; background: var(--cor-campo); box-shadow: 0 12px 30px var(--cor-sombra); color: var(--cor-texto);
+  .fv-opcao { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px 6px 6px; border-radius: 11px; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .fv-opcao[aria-selected=true] { background: var(--cor-selecao); }
+  .fv-opcao::before { content: ""; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--tom); }
+  .fv-opcao::after { content: ""; position: absolute; left: 13px; top: calc(50% - 11px); width: 22px; height: 22px; background: var(--forte); mask: var(--simbolo) center / contain no-repeat; }
+  .fv-opcao[data-banco]::before { background: var(--cor-solido-texto); box-shadow: inset 0 0 0 1px var(--cor-linha); }
+  .fv-opcao[data-banco]::after { left: 11px; top: calc(50% - 13px); width: 26px; height: 26px; background: var(--banco) center / contain no-repeat; mask: none; }
+  .fv-opcao span { min-width: 0; overflow-wrap: anywhere; }
+  mark { padding: 0; background: none; color: var(--cor-link); font-weight: 700; }
+  .fv-vazio { margin: 0; padding: 14px 12px; color: var(--cor-texto-2); font-size: 14px; }
+  @media (prefers-reduced-motion: no-preference) { &:popover-open { animation: fv-abre .15s cubic-bezier(.22, 1, .36, 1); } }
+}
+@keyframes fv-abre { from { opacity: 0; translate: 0 -5px; } }
+/* Seta de "Mais filtros": um desenho só */
+html:root:not(#x#x#x) #aerp-app#aerp-app .aerp-finance-filters :is(.aerp-finance-optional, .aerp-picker-more) > summary {
+  position: relative; padding-right: 40px; list-style: none;
+  &::-webkit-details-marker { display: none; }
+  &::before { content: none; }
+  &::after { content: ""; position: absolute; top: 50%; right: 18px; float: none; width: 9px; height: 9px; margin: -7px 0 0; border: solid var(--cor-link); border-width: 0 2px 2px 0; background: none; mask: none; transform: none; rotate: 45deg; transition: rotate .18s ease, margin .18s ease; }
+  [open] > &::after { rotate: 225deg; margin-top: -2px; }
+}
+/* Espaço estreito (Hera aberta): um campo por linha em "Mais filtros" */
+@container filtros (max-width: 560px) {
+  html:root:not(#x#x#x) #aerp-app#aerp-app .aerp-finance-optional > .aerp-fields { grid-template-columns: minmax(0, 1fr); }
+}

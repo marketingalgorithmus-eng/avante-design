@@ -17,6 +17,8 @@
     const allowedViews = ['connectors','extensions','radar','automations','production','my_account','payroll','contracts','stock_losses','properties','investments','consortia','card_terminals','company_cards','carriers','media','loans','bank_reconciliation','dashboard','quotes', 'products', 'recipes', 'stock_valuation', 'customers', 'vendors', 'purchases', 'purchase_orders', 'replenishment', 'expenses', 'stock_counts', 'orders', 'cash', 'pdv','team','finance_overview','financial_activity','receivables','payables','financial_accounts','financial_categories','financial_centers','finance_flow','categories','reports','report_analysis', 'audit','settings','onboarding'];
     const initialView = canonicalView(cfg.view);
     const state = { session: null, view: allowedViews.includes(initialView) ? initialView : 'dashboard', cart: [], customer: 0, held: null, cash: null,discount:0, busy: false, token: 0 };
+    const workspaceState=window.AERP_WORKSPACE_STATE?.(()=>state.session);
+    let renderedView=null;
     const workspace = cfg.view === 'pdv' ? 'pdv' : 'erp';
     const narrowNavigation = matchMedia('(max-width: 1023px)');
     const navigationExpanded = () => root.classList.contains('is-nav-open') === narrowNavigation.matches;
@@ -31,7 +33,7 @@
     const attempts = new Map();
     const pendingReads = new Set();
     let contextGeneration = 0, pendingWrites = 0, companyChanging = false, starting = false;
-    let pdv = null;
+    let pdv = null, groupsModule=null, groupAssistant=null;
     let dashboard = null;
     let commerceModule=null;
     let workflowModule=null;let notificationsModule=null, quickCreateModule=null;
@@ -188,6 +190,11 @@
         return node;
     };
     const helpIcon = (label, explanation) => el('span', { class: 'aerp-help', tabindex: '0', role: 'note', title: explanation, 'data-help': explanation, 'aria-label': label + ': ' + explanation }, '?');
+    const fieldIcon=label=>{
+        const name=String(label).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+        const rules=[[/data|prazo|vencimento|competencia|dia/,'clock'],[/valor|preco|saldo|custo|juros|multa|desconto/,'cash'],[/banco|conta|instituicao/,'bank'],[/cliente|fornecedor|pessoa|nome|responsavel|cargo/,'customers'],[/quantidade|estoque|produto|sku|barras/,'products'],[/email|e-mail/,'mail'],[/endereco|cep|cidade|pais/,'company'],[/observacao|descricao|motivo|nota/,'note'],[/senha|acesso|permissao|confirm/,'lock'],[/centro|categoria|operacao/,'company']];
+        return rules.find(([pattern])=>pattern.test(name))?.[1]||'edit';
+    };
     const field = (label, control, wide = false, help = '') => {
         const tooltip = help && typeof help === 'object' ? help.tooltip : '';
         if (control.matches('input, select, textarea')) {
@@ -232,7 +239,7 @@
             audit: ['M12 3l8 4v6c0 5-8 8-8 8s-8-3-8-8V7z', 'M9 12l2 2 4-4'],
             menu: ['M3 6h18', 'M3 12h18', 'M3 18h18'],
             info: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18','M12 11v6','M12 7h.01'],
-            refresh: ['M20 7v5h-5','M4 17v-5h5','M5 8a7 7 0 0 1 12-3l3 7','M19 16a7 7 0 0 1-12 3l-3-7'],
+            undo:['M8 4L3 9l5 5','M3 9h11a7 7 0 0 1 0 14'],archive:['M3 4h18v5H3z','M5 9v12h14V9','M10 13h4'],refresh: ['M20 7v5h-5','M4 17v-5h5','M5 8a7 7 0 0 1 12-3l3 7','M19 16a7 7 0 0 1-12 3l-3-7'],
             close: ['M6 6l12 12', 'M18 6L6 18'],
             download:['M12 3v12','M7 10l5 5 5-5','M4 17v4h16v-4'],plus: ['M12 5v14', 'M5 12h14'],arrow:['M5 12h13','M14 8l4 4-4 4'],chevron:['M7.5 10l4.5 4.5 4.5-4.5'],next:['M10 7.5l4.5 4.5-4.5 4.5'],edit:['M4 7h16','M4 17h16','M8 4v6','M16 14v6'],pencil:['M14 5l5 5','M4 20l5-1L20 8a2 2 0 0 0-4-4L5 15z'],more:['M4 11h1v2H4z','M11 11h1v2h-1z','M18 11h1v2h-1z'],
             link:['M10 13a4 4 0 0 0 6 .5l4-4a4 4 0 1 0-5.7-5.6L12 6','M14 11a4 4 0 0 0-6-.5l-4 4a4 4 0 1 0 5.7 5.6L12 18'],lock:['M5 10h14v11H5z','M8 10V6a4 4 0 0 1 8 0v4'],note:['M4 4h16v12H9l-5 4z','M8 8h8','M8 12h6'],check:['M5 12l4 4L19 6'],clock:['M12 8v4l3 2','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18'],trash:['M4 7h16','M9 7V4h6v3','M6 7l1 13h10l1-13','M10 11v5','M14 11v5'],archive:['M3 4h18v4H3z','M5 8v12h14V8','M9 12h6'],settings:['M4 7h16','M4 17h16','M8 4v6','M16 14v6'],vendors:['M3 7h12v12H3z','M15 11h4l3 4v4h-7','M7 19a2 2 0 1 0 0 4 2 2 0 0 0 0-4','M18 19a2 2 0 1 0 0 4 2 2 0 0 0 0-4'],team:['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2','M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8','M20 8v6','M17 11h6'],pdv_panel:['M3 3h7v7H3z','M14 3h7v7h-7z','M3 14h7v7H3z','M14 14h7v7h-7z'],
@@ -309,7 +316,7 @@
         // Only assistant confirmation commits. Fixed POST previews keep their
         // context and proposed data out of the mutation retry map.
         const sensitive=false;
-        const mutation = method !== 'GET' && !sensitive && !(method === 'POST' && ['report-composition','shipping/quote','contacts/company-lookup','quick-records','quotes/preview','sales/preview','products/suggestions','contacts/suggestions','contacts/lookup','company/lookup','assistant/diagnostic','assistant/health','assistant/context','assistant/products','assistant/propose','assistant/message','assistant/research','assistant/history','assistant/threads','assistant/ncm','assistant/ncm-lookup'].includes(resource));
+        const mutation = method !== 'GET' && !sensitive && !(method === 'POST' && ['me/release','report-composition','shipping/quote','contacts/company-lookup','quick-records','quotes/preview','sales/preview','products/suggestions','contacts/suggestions','contacts/lookup','company/lookup','assistant/diagnostic','assistant/health','assistant/context','assistant/products','assistant/propose','assistant/message','assistant/research','assistant/history','assistant/threads','assistant/ncm','assistant/ncm-lookup'].includes(resource));
         const sendsBody = method !== 'GET';
         const requestContext = contextGeneration;
         // Cancellation is for reads only: a write may have committed on the server.
@@ -375,7 +382,7 @@
             if (response.status === 401 || response.status === 403 || (response.status === 409 && /company|context/.test(String(data.code)))) {
                 clearSensitiveState();
                 if (response.status === 401 || response.status === 403 || /company|context/.test(String(data.code))) {
-                    state.session = null; ++state.token;
+                    workspaceState?.clear();state.session = null; ++state.token;
                     root.querySelectorAll('dialog').forEach(dialog => { dialog.close(); dialog.remove(); });
                     main?.replaceChildren(empty('Confira seu acesso', data.message || 'A sessão ou empresa ativa mudou.', button('Atualizar acesso', () => location.reload())));
                     sidebar?.replaceChildren(); actions?.replaceChildren();
@@ -391,7 +398,7 @@
             options.signal?.removeEventListener('abort', abort);
         }
     }
-    function clearSensitiveState() { settingsModule?.dispose();workflowModule?.dispose(); main?.querySelectorAll('.aerp-home-calendar,.aerp-stock-cmp').forEach(widget=>widget.dispose());quickCreateModule?.invalidate();quickCreateModule?.dispose();recipesModule?.dispose();notificationsModule?.dispose(); window.AERP_MOTION?.stop();assistantModule?.dispose();guide?.dispose();catalogReview?.dispose();onboardingModule?.dispose();commerceModule?.dispose();++contextGeneration; pendingReads.forEach(controller => controller.abort()); pendingReads.clear(); dashboard?.dispose(); pdv?.dispose(); catalogModule?.dispose();salesModule?.dispose(); reportsModule?.reset?.();financeModule?.reset();operationsModule?.dispose();pdv?.clearDrafts?.(); state.cart = []; state.customer = 0; state.cash = null; state.held = null; }
+    function clearSensitiveState() { groupAssistant?.dispose();groupAssistant=null;groupsModule?.dispose(); renderedView=null; settingsModule?.dispose();workflowModule?.dispose(); main?.querySelectorAll('.aerp-home-calendar,.aerp-stock-cmp').forEach(widget=>widget.dispose());quickCreateModule?.invalidate();quickCreateModule?.dispose();recipesModule?.dispose();notificationsModule?.dispose(); window.AERP_MOTION?.stop();assistantModule?.dispose();guide?.dispose();catalogReview?.dispose();onboardingModule?.dispose();commerceModule?.dispose();++contextGeneration; pendingReads.forEach(controller => controller.abort()); pendingReads.clear(); dashboard?.dispose(); pdv?.dispose(); catalogModule?.dispose();salesModule?.dispose(); reportsModule?.reset?.();financeModule?.reset();operationsModule?.dispose();pdv?.clearDrafts?.(); state.cart = []; state.customer = 0; state.cash = null; state.held = null; }
     // Schedules reads only. The caller owns the fixed endpoint and its rendering guard.
     // One request at a time; nothing survives a session/company generation change.
     function autoRead(task,{valid=()=>true,ready=()=>true,interval=60000,changes=false}={}){
@@ -772,12 +779,13 @@
         const utilities = el('div', { class: 'aerp-topbar-utilities' }, assistantButton,workspace==='pdv'?companyNode:null,user);
         const topbar = el('header', { class: 'aerp-topbar' }, el('div', { class: 'aerp-topbar-left' }, workspace === 'erp' ? menuButton : null, brand), workspace === 'pdv' ? sidebar : state.session?.company ? button(el('span',{class:'aerp-button-content'},icon('search'),el('span',{class:'aerp-topbar-search-text'},'Clientes, produtos, pedidos ou telas…'),el('kbd',{},'Ctrl K')),findFunction,'aerp-function-trigger',{'aria-label':'Buscar no ERP',title:'Buscar no ERP · Ctrl K'}) : null, utilities);
         brand.addEventListener('click', event => { if(workspace !== 'pdv' || event.ctrlKey || event.metaKey || event.shiftKey)return;event.preventDefault();if(state.view !== 'pdv')navigate('pdv'); });
-        user.querySelector('.aerp-signout').addEventListener('click',async event=>{event.preventDefault();if(pdv?.isScanning?.()){toast('Aguarde a leitura dos códigos.');return;}if(state.busy || root.querySelector('dialog[data-pending="1"],dialog[data-busy="1"]')){toast('Aguarde a confirmação do envio.');return;}if(pdv?.hasDrafts?.()&&!window.confirm('Sair e descartar as vendas ainda não guardadas?'))return;try{await pdv?.clearOffline?.();}catch(_){toast('Não foi possível apagar os rascunhos locais. Eles permanecem cifrados.',true);}allowLeave=true;location.assign(cfg.logout);});
+        user.querySelector('.aerp-signout').addEventListener('click',async event=>{event.preventDefault();if(pdv?.isScanning?.()){toast('Aguarde a leitura dos códigos.');return;}if(state.busy || root.querySelector('dialog[data-pending="1"],dialog[data-busy="1"]')){toast('Aguarde a confirmação do envio.');return;}if(pdv?.hasDrafts?.()&&!window.confirm('Sair e descartar as vendas ainda não guardadas?'))return;try{await pdv?.clearOffline?.();}catch(_){toast('Não foi possível apagar os rascunhos locais. Eles permanecem cifrados.',true);}workspaceState?.clear();allowLeave=true;location.assign(cfg.logout);});
         const backdrop = button('', () => { root.classList.remove('is-nav-open'); syncNavigationAria(); menuButton.focus(); }, 'aerp-backdrop', { 'aria-label': 'Fechar menu', tabindex: '-1' });
         title = el('h1', {}, 'Painel'); actions = el('div', { class: 'aerp-page-actions' }); main = el('div', { class: 'aerp-view', 'aria-live': 'polite' });
         toastBox = el('div', { class: 'aerp-toasts' });
         root.append(...[topbar, workspace === 'erp' ? sidebar : null, workspace === 'erp' ? backdrop : null, el('main', { class: 'aerp-main', id: 'aerp-main', tabindex: '-1' }, el('div', { class: 'aerp-page-head' }, title, actions), main), toastBox].filter(Boolean));
         if (!state.session?.company) return;
+        if(Array.isArray(state.session.account_ids)&&can('finance_read')&&['dashboard',...['finance_overview','payables','receivables','finance_flow','card_terminals','company_cards','loans','investments','consortia','properties','contracts','payroll']].includes(state.view)){state.view='bank_reconciliation';history.replaceState(null,'',viewUrl(state.view));}
         notificationsModule?.attach(utilities);
         if(workspace==='erp'&&!state.session?.workspace?.setup_required&&['product_read','stock_manage','finance_read','product_manage','contact_manage','vendor_manage','quote_manage','sale_manual','finance_manage','purchase_manage'].some(can))quickCreateModule?.attach(utilities);
         const entries={radar:['Radar',null,null],automations:['Automações',null,'company_settings'],production:['Ordens de produção','sales','quote_read'],
@@ -787,7 +795,7 @@
         entries.card_terminals=['Maquininhas e repasses','finance','finance_read'];entries.company_cards=['Cartões da empresa','finance','finance_read'];entries.loans=['Empréstimos','finance','finance_read'];
         entries.recipes=['Receitas','inventory','stock_manage'];
         entries.stock_valuation=['Estoque por custo médio','inventory','product_cost_read'];
-        const allowed=id=>{const item=entries[id];return item && (id!=='production'||state.session?.experience?.work_orders_enabled===true) && (id!=='consortia'||state.session?.consortia_available===true) && (!['payroll','contracts'].includes(id)||can('finance_read')) && (id!=='media'||feature('catalog')&&can('product_read')||feature('sales')&&(can('quote_read')||can('order_read'))) && (id!=='recipes'||state.session?.experience?.production_enabled===true&&feature('catalog')&&can('product_read')) && (id!=='stock_losses'||feature('catalog')&&can('product_read')) && (id!=='stock_valuation'||feature('reports')&&can('report_read')&&can('product_read')) && (id!=='expenses'||feature('sales')) && (id!=='dashboard'||financialHome()||['sales','catalog','inventory','customers','pos'].every(feature)&&can('order_all')&&can('product_manage')&&can('cash_all')) && (!item[1]||feature(item[1]))&&(!item[2]||can(item[2]))&&(id!=='pdv'||Boolean(pdv));};
+        const allowed=id=>{const item=entries[id];return item && (!Array.isArray(state.session?.account_ids)||!['finance_overview','payables','receivables','finance_flow','card_terminals','company_cards','loans','investments','consortia','properties','contracts','payroll'].includes(id)) && (id!=='production'||state.session?.experience?.work_orders_enabled===true) && (id!=='consortia'||state.session?.consortia_available===true) && (!['payroll','contracts'].includes(id)||can('finance_read')) && (id!=='media'||feature('catalog')&&can('product_read')||feature('sales')&&(can('quote_read')||can('order_read'))) && (id!=='recipes'||state.session?.experience?.production_enabled===true&&feature('catalog')&&can('product_read')) && (id!=='stock_losses'||feature('catalog')&&can('product_read')) && (id!=='stock_valuation'||feature('reports')&&can('report_read')&&can('product_read')) && (id!=='expenses'||feature('sales')) && (id!=='dashboard'||financialHome()||['sales','catalog','inventory','customers','pos'].every(feature)&&can('order_all')&&can('product_manage')&&can('cash_all')) && (!item[1]||feature(item[1]))&&(!item[2]||can(item[2]))&&(id!=='pdv'||Boolean(pdv));};
         const navLink=id=>{const link=el('a',{href:viewUrl(id),class:'aerp-nav-link','data-view':id,'data-label-default':entries[id][0]},el('span',{},entries[id][0]));link.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey||event.shiftKey)return;event.preventDefault();navigate(id);});return link;};
         Object.keys(entries).forEach(key=>entries[key][0]=term(key,entries[key][0]));
         entries.contracts=['Contratos','finance','contracts_read'];entries.payroll=['Funcionários e salários','finance','payroll_read'];entries.properties=['Imóveis e veículos','finance','finance_read'];entries.stock_losses=['Registro de percas','inventory','stock_manage'];
@@ -852,7 +860,12 @@
             }else children.append(...visible.map(navLink));
             const group=el('details',{class:'aerp-nav-group',open,'data-nav-group':key},summary,children);
             group.addEventListener('toggle',()=>{
-                if(group.open)expandedNav.add(key);
+                if(group.open){
+                    expandedNav.add(key);
+                    if(root.hasAttribute('data-reference-v15')&&workspace==='erp'){
+                        for(const other of sidebar.querySelectorAll('.aerp-nav-group[open]'))if(other!==group){other.open=false;expandedNav.delete(other.dataset.navGroup);}
+                    }
+                }
                 else{
                     expandedNav.delete(key);
                     if(key==='finances'&&group.isConnected)closeFinanceNavigation();
@@ -933,6 +946,7 @@
         return content;
     }
     async function renderView() {
+        if(renderedView&&main?.isConnected)workspaceState?.set(renderedView,{scroll:window.scrollY});
         applyNavigationProfile();
         quickCreateModule?.clearHome();
         main?.querySelectorAll('.aerp-home-calendar,.aerp-stock-cmp').forEach(widget=>widget.dispose());
@@ -941,6 +955,7 @@
         pdv?.dispose();
         myAccountModule?.dispose();recipesModule?.dispose();catalogModule?.dispose(); salesModule?.dispose(); reportsModule?.dispose();financeModule?.dispose();operationsModule?.dispose();
         if (!state.session?.company) return;
+        if(Array.isArray(state.session.account_ids)&&can('finance_read')&&['dashboard',...['finance_overview','payables','receivables','finance_flow','card_terminals','company_cards','loans','investments','consortia','properties','contracts','payroll']].includes(state.view)){state.view='bank_reconciliation';history.replaceState(null,'',viewUrl(state.view));}
         notificationsModule?.resume(root.querySelector('.aerp-topbar-utilities'));
         root.classList.toggle('is-onboarding',state.view==='onboarding');root.classList.toggle('is-eye-comfort',state.session?.experience?.eye_comfort===true);
         const token = ++state.token;
@@ -950,7 +965,10 @@
         title.textContent = state.session.company_menu?.flatMap(group=>group.children).find(item=>item.id===state.view)?.label||
             term(state.view, names[state.view]) || 'Painel'; actions.replaceChildren();
         document.title=(workspace==='pdv'?'Avante PDV':'Avante')+' · '+title.textContent;
-        sidebar.querySelectorAll('[data-nav-group]').forEach(group => group.classList.toggle('has-active', navigationGroupActive(group)));
+        sidebar.querySelectorAll('[data-nav-group]').forEach(group => {
+            const active=navigationGroupActive(group);group.classList.toggle('has-active',active);
+            if(state.view!=='dashboard'&&workspace==='erp'&&!active){group.open=false;expandedNav.delete(group.dataset.navGroup);}
+        });
         const more=sidebar.querySelector('.aerp-nav-more');
         if(more)more.classList.toggle('has-active',Boolean(sidebar.querySelector('.aerp-nav-flyout [data-view="'+state.view+'"]')));
         sidebar.querySelectorAll('[data-view]').forEach(link => { const active = link.dataset.view === state.view; link.classList.toggle('is-active', active);if(active){const setup=link.closest('.aerp-nav-config');if(setup)setup.open=true;const group=link.closest('[data-nav-group]');if(group){group.open=true;expandedNav.add(group.dataset.navGroup);}} if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); });
@@ -959,7 +977,9 @@
         try {
             const content=await (views[state.view]||dashboardView)();
             if(token!==state.token)return;
-            main.replaceChildren(content);
+            main.replaceChildren(content);renderedView=state.view;
+            const restore=workspaceState?.get(state.view)?.scroll;
+            if(Number.isFinite(restore))requestAnimationFrame(()=>{if(token===state.token)window.scrollTo({top:restore,behavior:'instant'});});
             main.querySelector('.aerp-home-calendar')?.loadMonth();
             main.querySelector('.aerp-stock-cmp')?.loadPosition();
             window.AERP_MOTION?.page(main);
@@ -981,20 +1001,22 @@
     }
     function listView(path, placeholder, build, extra = null, query = '', blank = null) {
         const box = el('div', { class: 'aerp-list-view' }); const results = el('div', { class: 'aerp-async-result' });
-        const search = input('search', '', 'search', { placeholder, 'aria-label': placeholder, maxlength: 120 });
+        const remembered=workspaceState?.get(state.view)||{};
+        const search = input('search', remembered.search||'', 'search', { placeholder, 'aria-label': placeholder, maxlength: 120 });
         const searchable = ['products', 'contacts','purchase-orders'].includes(path);
         const form = el('form', { class: 'aerp-search-row' }, search, el('button', { type: 'submit', class: 'aerp-button' }, 'Buscar'), extra);
         let seq = 0, read = null;
         const viewToken = state.token;
         const load = async (page = 1) => {
             read?.abort(); read = new AbortController();
+            workspaceState?.set(state.view,{page,search:search.value});
             const thisSeq = ++seq; results.setAttribute('aria-busy', 'true'); results.replaceChildren(skeleton('table'));
             const params = { page, per_page: 20 }; if (searchable) params.search = search.value.trim();
             try { const data = await api(path + '?' + new URLSearchParams(params) + (query ? '&' + query : ''), 'GET', undefined, false, { signal: read.signal }); if (seq !== thisSeq || viewToken !== state.token) return; const content=blank&&!(data.items||[]).length?empty(blank.title,search.value.trim()?'Nenhum resultado para esta busca.':blank.detail,blank.action):build(data.items || []);if(content.matches?.('.aerp-table-wrap'))content.classList.add('is-responsive-list');results.replaceChildren(content.matches?.('.aerp-table-wrap')?progressiveList(content,{selector:'tbody > tr'}):content, paging(data, load)); }
             catch (error) { if (seq === thisSeq && viewToken === state.token && error.name !== 'AbortError') results.replaceChildren(empty('A consulta falhou', error.message, button('Tentar novamente', () => load(page)))); }
             finally { if (seq === thisSeq) results.removeAttribute('aria-busy'); }
         };
-        form.addEventListener('submit', event => { event.preventDefault(); load(); }); if (searchable) box.append(form); box.append(results); return load().then(() => box);
+        form.addEventListener('submit', event => { event.preventDefault(); load(); }); if (searchable) box.append(form); box.append(results); return load(remembered.page||1).then(() => box);
     }
     let pickerSequence=0;
     function presetChoice(picker,initialKey='',changed=()=>{}) {
@@ -1011,7 +1033,7 @@
         const dispose=()=>{disposed=true;++sequence;read?.abort();picker.removeEventListener('change',update);};
         requestAnimationFrame(()=>{if(node.isConnected&&!disposed)update();});return {node,value,dispose};
     }
-    function searchPicker(path, query, name, initial, zeroLabel, selected, formatLabel) {
+    function searchPicker(path, query, name, initial, zeroLabel, selected, formatLabel, request=api) {
         const filters=new URLSearchParams(query),kind=filters.get('kind')||'customer',isProduct=path==='products',itemKind=isProduct&&['product','service'].includes(kind)?kind:'all';
         const usage=filters.get('usage'),productScope=isProduct&&['sale','stock_receipt'].includes(usage)?{usage}:{};
         const label=isProduct?'produto':kind==='vendor'?'fornecedor':'cliente',uid='aerp-lookup-'+(++pickerSequence);
@@ -1039,7 +1061,7 @@
             if(term&&term.length<2){items=[];draw();more.hidden=true;status.textContent='Digite pelo menos dois caracteres.';open(true);return;}
             read=new AbortController();list.setAttribute('aria-busy','true');more.hidden=true;status.textContent='Buscando…';open(true);
             const body={search:term,...productScope,...(!isProduct?{kind}:itemKind!=='all'?{item_kind:itemKind}:{}),...(next&&cursor?{cursor}:{})};
-            try{const data=await api(path+'/suggestions','POST',body,false,{signal:read.signal});if(seq!==sequence||!valid())return;
+            try{const data=await request(path+'/suggestions','POST',body,false,{signal:read.signal});if(seq!==sequence||!valid())return;
                 for(const item of data.items||[])entries.set(String(item.id),item);
                 const found=data.items||[];items=next?[...new Map([...items,...found].map(item=>[item.id,item])).values()].slice(-32):found;cursor=data.next_cursor;
                 title.textContent=data.mode==='recent'?'Sugestões recentes':'Sugestões para sua busca';draw();more.hidden=!data.has_more;
@@ -1057,7 +1079,7 @@
         });
         node.addEventListener('focusout',event=>{if(!node.contains(event.relatedTarget))open(false);});
         const dispose=()=>{disposed=true;++sequence;clearTimeout(timer);read?.abort();mountObserver?.disconnect();entries.clear();items=[];};
-        async function hydrate(){const seq=++sequence;read=new AbortController();search.readOnly=true;status.textContent='Conferindo seleção…';try{const data=await api(path+'/suggestions','POST',{selected_id:Number(selected),...productScope,...(!isProduct?{kind}:itemKind!=='all'?{item_kind:itemKind}:{})},false,{signal:read.signal});if(seq!==sequence||!valid())return;const item=data.items?.[0];if(!item||String(item.id)!==String(selected))throw new Error('Seleção indisponível. Escolha novamente.');entries.set(String(item.id),item);picker.options[picker.selectedIndex].textContent=format(item);sync();status.textContent='';}catch(error){if(valid()&&error.name!=='AbortError'){picker.value='0';sync();open(true);status.textContent=error.message;}}finally{search.readOnly=false;}}
+        async function hydrate(){const seq=++sequence;read=new AbortController();search.readOnly=true;status.textContent='Conferindo seleção…';try{const data=await request(path+'/suggestions','POST',{selected_id:Number(selected),...productScope,...(!isProduct?{kind}:itemKind!=='all'?{item_kind:itemKind}:{})},false,{signal:read.signal});if(seq!==sequence||!valid())return;const item=data.items?.[0];if(!item||String(item.id)!==String(selected))throw new Error('Seleção indisponível. Escolha novamente.');entries.set(String(item.id),item);picker.options[picker.selectedIndex].textContent=format(item);sync();status.textContent='';}catch(error){if(valid()&&error.name!=='AbortError'){picker.value='0';sync();open(true);status.textContent=error.message;}}finally{search.readOnly=false;}}
         function mounted(){if(disposed||token!==state.token||generation!==contextGeneration){mountObserver?.disconnect();return;}if(!node.isConnected)return;mountObserver?.disconnect();node.closest('dialog')?.addEventListener('close',dispose,{once:true});if(missingSelection)hydrate();else if(document.activeElement===search&&!picker.disabled&&!search.disabled&&!items.length&&!entries.has(picker.value))load();}
         draw();sync();queueMicrotask(()=>{if(node.isConnected)mounted();else{mountObserver=new MutationObserver(mounted);mountObserver.observe(root,{childList:true,subtree:true});}});
         return {select:picker,node,focus:()=>search.focus(),item:()=>entries.get(picker.value),set:item=>{if(valid()&&Number.isSafeInteger(item?.id)&&typeof item.name==='string')choose(item);},dispose};
@@ -1078,8 +1100,8 @@
         const control=select(name,[...extra,...accounts.map(item=>[item.id,item.name])],selected||extra[0]?.[0]||accounts[0]?.id);
         return bankSelect(control,id=>accounts.find(item=>String(item.id)===id)?.bank_code);
     }
-    function remotePicker(path, query, name, initial, zeroLabel = '', selected = '', formatLabel = null) {
-        if(path==='products'||path==='contacts')return searchPicker(path,query,name,initial,zeroLabel,selected,formatLabel);
+    function remotePicker(path, query, name, initial, zeroLabel = '', selected = '', formatLabel = null, request=api) {
+        if(path==='products'||path==='contacts')return searchPicker(path,query,name,initial,zeroLabel,selected,formatLabel,request);
         const choices = new Map();
         const bankCodes=new Map();
         if(path==='finance/accounts')initial.forEach(item=>bankCodes.set(String(item.id),item.bank_code));
@@ -1094,7 +1116,7 @@
             if (loading) return; loading = true;
             const previous = picker.value; page = next && search.value === previousSearch ? page + 1 : 1; previousSearch = search.value;
             try {
-                const data = await api(path + '?' + new URLSearchParams({ page, per_page: path==='recipes'?25:100, search: search.value.trim() }) + (query ? '&' + query : ''));
+                const data = await request(path + '?' + new URLSearchParams({ page, per_page: path==='recipes'?25:100, search: search.value.trim() }) + (query ? '&' + query : ''));
                 if (!next) { const preserved = choices.get(previous); choices.clear(); if (preserved && previous !== '0') choices.set(previous, preserved); }
                 (data.items || []).forEach(item => choices.set(String(item.id), label(item)));
                 if(path==='finance/accounts'){
@@ -2076,10 +2098,23 @@
         const color=companyColors.slice(1).some(([id])=>id===appearance?.color)?appearance.color:defaultColor;
         return el('span',{class:'aerp-company-card-logo','data-color':color,'aria-hidden':'true'},icon(key));
     }
+    function addCompanyOrGroup(){
+        const contracts=new Map((cfg.companyCreation||[]).filter(item=>item.remaining>0).map(item=>[item.id,item]));
+        for(const group of cfg.groups?.creation||[])if(group.remaining>0&&!contracts.has(group.id))contracts.set(group.id,{id:group.id,name:group.name,remaining:0});
+        const options=[...contracts.values()];
+        if(!options.length)return;
+        if(options.length===1)return createCompany(options[0]);
+        const picker=modal('Adicionar empresa',el('div',{class:'aerp-group-choices'},...options.map(option=>button([icon('companyBuilding'),option.name,icon('arrow')],()=>{picker.close();return createCompany(option);},'aerp-creation-choice'))));
+        return picker;
+    }
     function companySelector(companies, inline = false) {
         if(!companies.length)return missingCompany();
         const error=el('p',{class:'aerp-form-error',role:'alert',hidden:true});
         const grid=el('div',{class:'aerp-company-cards'});
+        for(const group of cfg.groups?.items||[]){
+            const count=group.company_ids?.length||0;
+            grid.append(el('article',{class:'aerp-company-card is-group-card'},button(el('span',{class:'aerp-company-card-front'},el('span',{class:'aerp-company-card-logo','data-color':'violet'},icon('team')),el('small',{class:'aerp-entity-label'},'Grupo empresarial'),el('strong',{},group.name),el('small',{},count+' '+(count===1?'cadastro vinculado':'cadastros vinculados')),el('span',{class:'aerp-company-card-enter'},'Visão do grupo',icon('arrow'))),()=>showGroup(group.id),'aerp-company-card-access')));
+        }
         const current=contextGeneration;
         const open=async(company,card)=>{
             if(companyChanging)return;
@@ -2097,9 +2132,11 @@
         companies.forEach((company,index)=>{
             let fetched=false,loading=false,hoverTimer=null;
             const details=el('span',{class:'aerp-company-card-summary','aria-live':'polite'},el('strong',{},company.name),el('small',{},'Abrir detalhes para consultar o resumo'));
-            const front=el('span',{class:'aerp-company-card-front'},companyBadge(company.appearance,index),el('strong',{},company.name),el('span',{class:'aerp-company-card-enter'},'Acessar empresa',icon('arrow')));
+            const group=cfg.groups?.items?.find(item=>item.company_ids?.includes(company.id));
+            const personal=company.kind==='person';
+            const front=el('span',{class:'aerp-company-card-front'},companyBadge(personal?{...company.appearance,icon:'customers'}:company.appearance,index),el('small',{class:'aerp-entity-label'},personal?'Pessoa física · CPF':'Empresa'),el('strong',{},company.name),group?el('small',{class:'aerp-company-parent-label'},icon('team'),group.name):null,el('span',{class:'aerp-company-card-enter'},'Acessar '+(personal?'cadastro':'empresa'),icon('arrow')));
             const faces=el('span',{class:'aerp-company-card-faces'},front,details);
-            const card=el('article',{class:'aerp-company-card'});
+            const card=el('article',{class:'aerp-company-card'+(group?' is-group-company':''),'data-entity-kind':personal?'person':'company'});
             card.style.setProperty('--card-index',String(Math.min(index,8)));
             const access=button(faces,()=>open(company,card),'aerp-company-card-access',{'aria-label':'Acessar '+company.name});
             const load=async()=>{
@@ -2128,13 +2165,20 @@
         const mark=el('div',{class:'aerp-company-welcome-mark'},el('img',{src:cfg.assets+'brand/azul-avante.svg',alt:'',width:38,height:38}),el('span',{},el('strong',{},'Avante'),el('small',{},'ERP')));
         const ambience=el('div',{class:'aerp-company-ambience','aria-hidden':'true'},el('span',{}),el('span',{}),el('span',{}));
         const content=el('section',{class:'aerp-company-welcome','aria-labelledby':'aerp-company-welcome-title'},ambience,el('header',{},mark,el('h1',{id:'aerp-company-welcome-title'},name?'Boas-vindas, '+name:'Boas-vindas'),el('p',{},'Em qual empresa você vai trabalhar?')),error,grid,pageLink('Equipe e convites','team','aerp-button is-small aerp-invitation-entry'));
+        if((cfg.companyCreation||[]).some(item=>item.remaining>0)||(cfg.groups?.creation||[]).some(item=>item.remaining>0))content.append(button([icon('plus'),'Adicionar empresa'],addCompanyOrGroup,'is-primary aerp-directory-add'));
         if(inline){root.classList.add('is-choosing-company');return content;}
         return modal('Selecionar empresa',content,true);
     }
     function missingCompany(){
         return empty('Seu vínculo precisa ser conferido',cfg.currentAccountName?'Conta conectada: '+cfg.currentAccountName+'. Solicite ao administrador que confira a empresa, o plano e o vínculo ativo desta conta.':'Solicite ao administrador que confira a empresa, o plano e o vínculo ativo desta conta.',el('div',{class:'aerp-empty-actions'},button('Consultar novamente',init,'is-primary'),pageLink('Equipe e convites','team','aerp-button is-small'),cfg.logout?el('a',{class:'aerp-button',href:cfg.logout},'Sair e usar outra conta'):null));
     }
-    function createCompany(option){
+    function createCompany(option,companyOnly=false){
+        const groupOption=cfg.groups?.creation?.find(item=>item.id===option.id&&item.remaining>0);
+        if(!companyOnly&&groupOption){
+            const picker=modal('Adicionar empresa',el('div',{class:'aerp-creation-options'},
+                option.remaining>0?button([icon('companyBuilding'),el('span',{},el('strong',{},'Empresa'),el('small',{},'Cadastro próprio, financeiro e equipe')),icon('arrow')],()=>{picker.close();return createCompany(option,true);},'aerp-creation-choice'):null,
+                button([icon('team'),el('span',{},el('strong',{},'Grupo empresarial'),el('small',{},'Visão conjunta dos cadastros vinculados')),icon('arrow')],()=>{picker.close();return groupsModule.create(groupOption);},'aerp-creation-choice')));return picker;
+        }
         if(companyChanging||pendingWrites||state.busy||pdv?.isScanning?.()||root.querySelector('dialog[open]')){toast('Conclua a ação atual antes de adicionar uma empresa.');return;}
         if(!option.remaining){toast('Todas as vagas desta contratação já estão em uso.');return;}
         if(option.id!==state.session?.company?.id)return changeCompany(option.id,{create:true});
@@ -2157,17 +2201,16 @@
             el('span',{class:'aerp-company-picker-copy'},el('span',{class:'aerp-company-picker-label','aria-hidden':'true'},'Empresa ativa'),
                 el('strong',{},companyName)),icon('chevron'));
         const search=input('company_search','','search',{placeholder:'Buscar empresa','aria-label':'Buscar empresa',autocomplete:'off'}),items=el('div',{class:'aerp-company-list',role:'group','aria-label':'Suas empresas'});
-        const contracts=el('div',{class:'aerp-company-contracts'});
+        const contracts=el('div',{class:'aerp-company-contracts'}),groupCreation=el('div',{class:'aerp-company-contracts'});
         const panel=el('div',{class:'aerp-company-popover aerp-glass-popover'},
-            el('div',{class:'aerp-company-search'},icon('search'),search),contracts,items);
+            el('div',{class:'aerp-company-search'},icon('search'),search),contracts,groupCreation,items);
         contracts.hidden=true;
         let companies=[],loading=false,loadedAt=0;
         const drawContracts=options=>{
-            const available=options.filter(option=>option.remaining>0);
-            contracts.replaceChildren(...available.map(option=>button(
-                [icon('plus'),el('span',{},available.length>1?'Adicionar em '+option.name:'Adicionar empresa')],
-                ()=>{menu.open=false;return createCompany(option);},'aerp-company-add')));
-            contracts.hidden=!available.length;
+            cfg.companyCreation=options;
+            const available=options.some(option=>option.remaining>0)||cfg.groups?.creation?.some(option=>option.remaining>0);
+            contracts.replaceChildren(...(available?[button([icon('plus'),'Adicionar empresa'],()=>{menu.open=false;return addCompanyOrGroup();},'aerp-company-add')]:[]));
+            contracts.hidden=!available;
         };
         const draw=()=>{
             const normalize=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -2176,9 +2219,12 @@
                 const active=company.id===(state.session?.company?.id||cfg.company?.id);
                 return button(el('span',{class:'aerp-company-option-content'},companyBadge(company.appearance,companies.indexOf(company)),el('span',{},company.name),active?icon('check'):null),()=>{if(active){menu.open=false;summary.focus();return;}return changeCompany(company.id);},'aerp-company-option'+(active?' is-active':''),{'aria-current':active?'true':null});
             }));
+            const groups=(cfg.groups?.items||[]).filter(group=>normalize(group.name).includes(normalize(search.value.trim())));
+            items.prepend(...groups.map(group=>button([icon('team'),el('span',{},el('strong',{},group.name),el('small',{},'Grupo empresarial')),icon('arrow')],()=>{menu.open=false;return showGroup(group.id);},'aerp-company-option is-group-option')));
             if(!matches.length)items.append(muted(search.value?'Nenhuma empresa com esse nome.':'Nenhuma empresa disponível.'));
         };
-        const load=async()=>{if(loading||(companies.length&&Date.now()-loadedAt<60000))return;loading=true;const generation=contextGeneration;contracts.replaceChildren();items.replaceChildren(el('p',{role:'status'},'Carregando suas empresas…'));try{const data=await api('companies');if(!menu.isConnected||generation!==contextGeneration)return;companies=data.items||[];loadedAt=Date.now();draw();drawContracts(data.creation||[]);}catch(error){if(menu.isConnected&&generation===contextGeneration&&error.name!=='AbortError')items.replaceChildren(muted('Não foi possível consultar suas empresas.'),button('Tentar novamente',load,'is-small'));}finally{loading=false;}};
+        const load=async()=>{if(loading||(companies.length&&Date.now()-loadedAt<60000))return;loading=true;const generation=contextGeneration;contracts.replaceChildren();items.replaceChildren(el('p',{role:'status'},'Carregando suas empresas…'));try{const data=await api('companies');if(!menu.isConnected||generation!==contextGeneration)return;companies=data.items||[];cfg.groups=data.groups||{items:[],creation:[]};loadedAt=Date.now();draw();drawContracts(data.creation||[]);groupCreation.replaceChildren();if(cfg.groups.archived_available)groupCreation.append(button([icon('archive'),'Grupos arquivados'],()=>{menu.open=false;return showGroup(null);},'aerp-company-add'));}catch(error){if(menu.isConnected&&generation===contextGeneration&&error.name!=='AbortError')items.replaceChildren(muted('Não foi possível consultar suas empresas.'),button('Tentar novamente',load,'is-small'));}finally{loading=false;}};
+        if(cfg.groups?.items?.length)panel.append(button([icon('company'),'Voltar ao grupo'],()=>{menu.open=false;return showGroup(cfg.groups.preferred||null);},'aerp-company-add'));
         menu.append(summary,panel);menu.addEventListener('toggle',()=>{if(menu.open){root.querySelectorAll('.aerp-company-menu[open]').forEach(other=>{if(other!==menu)other.open=false;});load();}});
         search.addEventListener('input',draw);
         menu.addEventListener('keydown',event=>{
@@ -2209,13 +2255,14 @@
             mark.replaceChildren(logo);
         }catch(_){/* Logo is optional; the authenticated selector remains usable. */}
     }
+    let releaseChecked=false;
     async function showRelease(){
-        if(cfg.version!=='0.119.0'||workspace!=='erp'||state.session?.workspace?.setup_required)return;
+        if(releaseChecked||cfg.version!=='0.131.0'||workspace!=='erp'||state.session?.workspace?.setup_required)return;
         const session=state.session;
         const active=root.querySelector('dialog[open]');
         if(active){active.addEventListener('close',()=>showRelease(),{once:true});return;}
         try{
-            const {show}=await api('me/release','POST',{version:cfg.version});
+            const {show}=await api('me/release','POST',{version:cfg.version});releaseChecked=true;
             if(!show||session!==state.session)return;
             const open=()=>{
                 if(session!==state.session)return;
@@ -2225,10 +2272,10 @@
                     el('span',{},el('img',{src:cfg.assets+'brand/hera-orbit.svg',width:34,height:34,alt:''})),el('span',{},icon('chat')),el('span',{},icon('reports')));
                 const body=el('div',{class:'aerp-release aerp-release-074'},
                     el('section',{class:'aerp-release-hero'},el('span',{},'Avante ERP '+cfg.version),scene,
-                        el('h3',{},'Mais direto, do pedido ao estoque.'),el('p',{},'Um urso polar de pelúcia acompanha a conversa, com catálogo compacto e controles de perdas mais práticos.')),
-                    el('ul',{},el('li',{},cue('chat','catalog'),'Pedidos explícitos de entrada por nome passam por busca e revisão local, sem depender da geração da IA.'),
-                        el('li',{},cue('audit','bank'),'Produtos com códigos e valores sem quebras desnecessárias; informações de estoque continuam acessíveis.'),
-                        el('li',{},cue('info','insight'),'Perdas com busca, períodos rápidos e novo registro a partir do produto selecionado.')));
+                        el('h3',{},'Conheça o Hera.'),el('p',{},'Consultas, rotinas e cadastros guiados nos acessos da sua empresa.')),
+                    el('ul',{},el('li',{},cue('chat','catalog'),'Hera reúne ferramentas autorizadas e abre as rotinas do Avante para você conferir os dados.'),
+                        el('li',{},cue('audit','bank'),'No Grupo, escolha a empresa da Hera e acesse valores a receber com menos passos.'),
+                        el('li',{},cue('info','insight'),'Mensagens mais compactas, Centros de Custo organizados e ícones nos campos dos popups.')));
                 const popup=modal('Novidades do Avante',body,true);
                 body.append(button('Entendi',popup.close,'is-primary'));
             };
@@ -2242,13 +2289,74 @@
         if((pdv?.hasDrafts?.()||state.cart.length||onboardingModule?.hasDrafts()||root.querySelector('dialog[open] form'))&&!confirm('Trocar de empresa e sair das alterações ainda não salvas?'))return;
         // Preserve only a known page, never the previous company's object IDs, query or filters.
         // A fresh document resolves permissions again and falls back if that page is unavailable.
-        const page=allowedViews.includes(state.view)?state.view:(workspace==='pdv'?'pdv':'dashboard');
+        const page=allowedViews.includes(options.view)?options.view:allowedViews.includes(state.view)?state.view:(workspace==='pdv'?'pdv':'dashboard');
         const destination=new URL(viewUrl(page),location.href);destination.search='';
+        if(typeof options.workflow==='string'&&/^(create|view)\.[a-z_]{1,40}$/.test(options.workflow))destination.searchParams.set('luca_workflow',options.workflow);
         if(options.create){destination.pathname=new URL(cfg.dashboard,location.href).pathname;destination.hash='';destination.searchParams.set('create_company','1');}
         companyChanging=true;clearSensitiveState();state.session=null;++state.token;root.querySelectorAll('dialog').forEach(node=>{node.close();node.remove();});root.querySelectorAll('.aerp-company-menu').forEach(node=>node.open=false);actions?.replaceChildren();sidebar.inert=true;root.querySelector('.aerp-topbar').inert=true;
         main.replaceChildren(el('div',{class:'aerp-company-transition',role:'status'},el('span',{class:'aerp-company-transition-mark'},icon('company')),el('strong',{},'Abrindo empresa…'),el('span',{class:'aerp-progress-line','aria-hidden':true})));window.AERP_MOTION?.appear(main.firstElementChild);
         try{const result=await api('session/company','POST',{company_id:id});if(result.selected!==id)throw new Error('Seleção não confirmada.');companyChannel?.postMessage({type:'invalidate'});allowLeave=true;history.replaceState(null,'',destination.href);location.reload();}
         catch(error){sidebar.inert=true;main.replaceChildren(empty('Confira a empresa ativa','A troca não pôde ser confirmada. Atualize o acesso antes de continuar.',button('Atualizar acesso',()=>location.reload(),'is-primary')));}
+    }
+    async function attachGroupAssistant(id,companies,token,preferred=null){
+        if(!companies?.length)return;
+        const host=root.querySelector('.aerp-topbar-utilities');if(!host)return;
+        const picker=select('luca_company',companies.map(c=>[c.id,c.name]),companies.some(c=>Number(c.id)===preferred)?preferred:companies[0].id);picker.setAttribute('aria-label','Empresa da Hera');
+        const launch=button([el('img',{src:cfg.assets+'brand/hera-orbit.svg',width:25,height:25,alt:''}),el('span',{},'Hera')],async event=>{
+            if(state.busy||companyChanging)return;
+            const selected=Number(picker.value);if(!companies.some(c=>Number(c.id)===selected))return;
+            if(groupAssistant){groupAssistant.dispose();groupAssistant=null;}
+            const session=await api('groups/'+id+'/assistant/'+selected+'/session');if(token!==state.token)return;
+            const scopedState={session,get busy(){return state.busy;},set busy(value){state.busy=value;}};
+            const scopedApi=(path,method='GET',payload,file=false,options={})=>{
+                if(token!==state.token||Number(picker.value)!==selected)throw new DOMException('Contexto alterado.','AbortError');
+                if(file||!/^assistant\/(?:status|message|context|products|propose|confirm|threads|history|research|resource|workflow)$/.test(path))throw new Error('Esta ferramenta não está disponível neste contexto.');
+                return api('groups/'+id+'/assistant/'+selected+'/'+path.slice(10),method,payload,false,options);
+            };
+            const toCompany=workflow=>{
+                if(workflow.company_id!==selected)return;
+                if(['create.payable','create.receivable','view.payables','view.receivables'].includes(workflow.id))return groupsModule.openWorkflow(id,selected,workflow.id);
+                const pages={product:'products',service:'products',customer:'customers',vendor:'vendors',quote:'quotes',sale:'orders',payable:'payables',receivable:'receivables',receipt:'financial_activity',purchase:'purchases',period_report:'reports',catalog:'products',recipes:'recipes',banking:'bank_reconciliation',titles:'payables'};
+                const view=workflow.id.startsWith('view.')?workflow.id.slice(5):pages[workflow.id.slice(7)];
+                if(!allowedViews.includes(view)||workflow.company_id!==selected)return;
+                return changeCompany(selected,{view,workflow:workflow.id});
+            };
+            groupAssistant=window.AERP_ASSISTANT?.({cfg,state:scopedState,api:scopedApi,el,button,input,field,icon,money,cents,integer,toast,
+                can:key=>session.permissions.includes(permissionNames[key]||key),feature:key=>session.features.includes(key),
+                openWorkflow:toCompany,navigate:view=>toCompany({id:'view.'+view,company_id:selected}),
+                openProduct:()=>toCompany({id:'view.products',company_id:selected}),openOrder:()=>toCompany({id:'view.orders',company_id:selected}),
+                openQuote:()=>toCompany({id:'view.quotes',company_id:selected}),openTitle:()=>toCompany({id:'view.financial_activity',company_id:selected})});
+            await groupAssistant?.open(event);
+        },'aerp-assistant-trigger',{'aria-label':'Abrir Hera para a empresa selecionada'});
+        picker.addEventListener('change',()=>{if(state.busy||groupAssistant?.hasPending()){picker.value=picker.dataset.current||String(companies[0].id);return;}groupAssistant?.dispose();groupAssistant=null;picker.dataset.current=picker.value;});
+        picker.dataset.current=picker.value;
+        host.append(el('div',{class:'luca-group-launch'},picker,launch));
+    }
+
+    async function showGroup(id=null,tab='overview',range=null){
+        if(companyChanging||pendingWrites||state.busy||root.querySelector('dialog[data-busy="1"],dialog[data-pending="1"]')){toast('Conclua a ação atual antes de abrir o grupo.');return;}
+        if((pdv?.hasDrafts?.()||state.cart.length||onboardingModule?.hasDrafts()||root.querySelector('dialog[open][data-dirty="1"] form'))&&!confirm('Abrir o grupo e sair das alterações ainda não salvas?'))return;
+        clearSensitiveState();state.session=null;cfg.company=null;state.view='business_group';++state.token;
+        root.querySelectorAll('dialog').forEach(node=>{node.close();node.remove();});shell();
+        root.classList.remove('is-choosing-company','is-onboarding');root.classList.add('is-group-context');
+        sidebar.inert=false;root.querySelector('.aerp-topbar').inert=false;title.textContent='Grupo empresarial';actions.replaceChildren();main.dataset.motionPage='business_group';
+        const token=state.token;
+        const sidebarContent=el('div',{class:'aerp-sidebar-panel'},el('div',{class:'aerp-group-nav-brand'},icon('team'),el('span',{},el('small',{},'GRUPO EMPRESARIAL'),el('strong',{},'Visão conjunta'))));
+        const groupNav=el('nav',{class:'aerp-group-sidebar aerp-sidebar-scroll','aria-label':'Navegação do grupo'});sidebarContent.append(groupNav);
+        if(id)for(const [key,label,symbol] of [['overview','Painel do grupo','dashboard'],['companies','Empresas','company'],['banking','Conciliação bancária','bank'],['payables','Contas a pagar','moneyOut'],['receivables','Valores a receber','moneyIn'],['centers','Centros de custo','company'],['reports','Relatórios','reports'],['requests','Solicitações','bell']])groupNav.append(button([icon(symbol),el('span',{},label)],()=>showGroup(id,key,range),'aerp-nav-link'+(key===tab?' is-active':''),{'aria-current':key===tab?'page':null,'data-group-area':key}));
+
+        if((cfg.companyCreation||[]).some(item=>item.remaining>0)||(cfg.groups?.creation||[]).some(item=>item.remaining>0))sidebarContent.append(button([icon('plus'),'Adicionar empresa'],addCompanyOrGroup,'is-primary'));
+        sidebar.replaceChildren(sidebarContent);main.replaceChildren(skeleton('table'));
+        const destination=new URL(cfg.dashboard,location.href);destination.hash=id?'group-'+id:'groups';history.replaceState(null,'',destination.href);
+        try{
+            const directory=await api('companies');cfg.companies=directory.items||[];cfg.companyCreation=directory.creation||[];cfg.groups=directory.groups;
+            sidebarContent.querySelectorAll('button.is-primary').forEach(node=>node.remove());
+            if(cfg.companyCreation.some(item=>item.remaining>0)||cfg.groups.creation.some(item=>item.remaining>0))sidebarContent.append(button([icon('plus'),'Adicionar empresa'],addCompanyOrGroup,'is-primary'));
+            const content=id?await groupsModule.render(id,tab,range):await groupsModule.choose(cfg.groups);if(token!==state.token)return;
+            if(id){await api('groups/'+id+'/open','POST',{});if(token!==state.token)return;cfg.groups.preferred=id;}
+            main.replaceChildren(content);if(id)await attachGroupAssistant(id,content.lucaCompanies,token,content.lucaPreferredCompany);sidebarContent.querySelector('.aerp-group-nav-brand strong').textContent=content.dataset.groupName||'Seus grupos';if(content.dataset.groupReports==='0')sidebarContent.querySelector('[data-group-area=reports]')?.remove();window.AERP_MOTION?.page(main);showRelease();
+        }
+        catch(error){if(token===state.token&&error.name!=='AbortError')main.replaceChildren(empty('Grupo indisponível',displayError(error),button('Consultar grupos',()=>showGroup(null),'is-primary')));}
     }
     async function init() {
         if(starting)return;starting=true;
@@ -2257,7 +2365,9 @@
         state.session=null;shell();sidebar.inert=true;root.querySelector('.aerp-topbar').inert=true;main.replaceChildren(skeleton('table'));
         try {
             // Embedded shell errors are a snapshot. Recheck the authenticated directory first.
-            const bootstrap=await api('bootstrap'),directory=bootstrap.directory;cfg.companies=directory.items||[];cfg.currentAccountName=directory.account?.name||'';
+            const bootstrap=await api('bootstrap'),directory=bootstrap.directory;cfg.companies=directory.items||[];cfg.companyCreation=directory.creation||[];cfg.currentAccountName=directory.account?.name||'';cfg.groups=directory.groups||{items:[],creation:[]};
+            const groupMatch=/^#group-([1-9][0-9]{0,17})$/.exec(location.hash);
+            if(workspace==='erp'&&!cfg.onboardingCompany&&((groupMatch)||location.hash==='#groups'||(cfg.view==='dashboard'&&!location.hash&&!new URL(location.href).search&&cfg.groups.items.length))){await showGroup(groupMatch?Number(groupMatch[1]):cfg.groups.preferred||null);return;}
             if(!cfg.companies.length){root.classList.remove('is-choosing-company');main.replaceChildren(location.hash==='#team'?teamInvitationView():missingCompany());return;}
             if(cfg.chooseCompany&&cfg.companies.length>1){main.replaceChildren(location.hash==='#team'?teamInvitationView():companySelector(cfg.companies,true));return;}
             const target=cfg.onboardingCompany||(cfg.error&&cfg.companies.length===1?cfg.companies[0].id:null);
@@ -2292,12 +2402,12 @@
             if(['aerp_company_required','aerp_forbidden'].includes(error.code)&&cfg.companies?.length)main.replaceChildren(companySelector(cfg.companies,true));
             else main.replaceChildren(empty('Acesso indisponível',displayError(error),el('div',{class:'aerp-empty-actions'},button('Tentar novamente',init,'is-primary'),el('a',{class:'aerp-button',href:cfg.dashboard},'Atualizar acesso'),cfg.logout?el('a',{class:'aerp-button',href:cfg.logout},'Sair'):null)));
         }
-        finally{starting=false;transition?.ready();}
+        finally{starting=false;transition?.ready();const id=new URL(location.href).searchParams.get('luca_workflow');if(id&&state.session?.company){const clean=new URL(location.href);clean.searchParams.delete('luca_workflow');history.replaceState(null,'',clean.href);void openHeraWorkflow({id,company_id:state.session.company.id}).catch(error=>toast(displayError(error),true));}}
     }
-    window.addEventListener('pagehide', () => { catalogReview?.dispose();onboardingModule?.dispose();commerceModule?.dispose();clearSensitiveState(); attempts.clear(); companyChannel?.close(); main?.replaceChildren(); root.querySelectorAll('dialog').forEach(dialog => { dialog.close(); dialog.remove(); }); });
+    window.addEventListener('pagehide', () => { if(renderedView)workspaceState?.set(renderedView,{scroll:window.scrollY}); catalogReview?.dispose();onboardingModule?.dispose();commerceModule?.dispose();clearSensitiveState(); attempts.clear(); companyChannel?.close(); main?.replaceChildren(); root.querySelectorAll('dialog').forEach(dialog => { dialog.close(); dialog.remove(); }); });
     window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
     window.addEventListener('beforeunload',event=>{if(!allowLeave&&(pendingWrites>0 || state.busy || assistantModule?.hasPending() || onboardingModule?.hasDrafts() || pdv?.hasDrafts?.() || state.cart.length || root.querySelector('dialog[data-pending="1"],dialog[open][data-dirty="1"]'))){event.preventDefault();event.returnValue='';}});
-    window.addEventListener('popstate', () => { const requested = canonicalView(location.hash.replace('#', '')) || (location.pathname.replace(/\/+$/,'').endsWith('/onboarding')?'onboarding':workspace==='pdv'?'pdv':'dashboard'); if (allowedViews.includes(requested) && routeVisible(requested)) { if(location.hash==='#stock')history.replaceState(null, '', viewUrl(requested));navigate(requested, false); } });
+    window.addEventListener('popstate', () => { const group=/^#group-([1-9][0-9]{0,17})$/.exec(location.hash);if(workspace==='erp'&&(group||location.hash==='#groups')){showGroup(group?Number(group[1]):null);return;}if(state.view==='business_group'){location.reload();return;} const requested = canonicalView(location.hash.replace('#', '')) || (location.pathname.replace(/\/+$/,'').endsWith('/onboarding')?'onboarding':workspace==='pdv'?'pdv':'dashboard'); if (allowedViews.includes(requested) && routeVisible(requested)) { if(location.hash==='#stock')history.replaceState(null, '', viewUrl(requested));navigate(requested, false); } });
     screens=window.AERP_SCREEN_OPTIONS?.({api,el,button,input,select,field,formModal,icon});
     catalogReview=window.AERP_CATALOG_REVIEW?.({state,api,el,button,input,field,select,icon,money,number,modal,formModal,remotePicker,table,paging,showOrder,toast,can,feature,today,integer,empty,manualSaleForm:()=>commerceModule.manualSaleForm()});
     commerceModule=window.AERP_COMMERCE?.({customerButton:picker=>catalogReview.customerButton(picker),presetChoice,accountSelect,bankSelect,assets:cfg.assets,fileDrop,today,contactForm,term,feature,navigate,showOrder,productForm,paging,state,api,el,button,input,field,select,icon,can,money,number,date,cents,integer,modal,formModal,table,listView,remotePicker,renderView,getActions:()=>actions,toast,helpIcon});
@@ -2309,9 +2419,10 @@
     pdv = cfg.pdvEnabled && typeof window.AERP_PDV === 'function' ? window.AERP_PDV({quoteForm:(...args)=>commerceModule.quoteForm(...args), photo:(...args)=>commerceModule.photo(...args),state, api, el, button, input, field, select, muted, icon, money, number, date, cents, integer, can, toast, modal, table, remotePicker, formModal, contactForm, navigate, renderView, showOrder, openCash, cashShiftFields,cashShiftPayload,closeCash:beginCashClose,empty, paging,screens,pageLink,skeleton,keys,openShortcuts:()=>accountModule.open('keyboard'), getActions: () => actions }) : null;
     catalogModule = typeof window.AERP_CATALOG==='function' ? window.AERP_CATALOG({importXml:()=>commerceModule.importXml(),segmented,term,photo:(...args)=>commerceModule.photo(...args),state,api,el,button,input,field,select,muted,icon,money,number,date,cents,integer,can,feature,routeVisible,toast,modal,table,formModal,productForm,empty,paging,choices,screens,skeleton,pageLink,navigate,helpIcon,getActions:()=>actions,getTitle:()=>title}) : null;
     recipesModule=window.AERP_RECIPES?.({segmented,stockEditor:(...args)=>catalogModule.stockEditor(...args),number,state,api,el,button,input,select,field,icon,can,feature,toast,modal,formModal,remotePicker,table,paging,empty,productEditor,productForm,getActions:()=>actions});
-    reportsModule = typeof window.AERP_REPORTS==='function' ? window.AERP_REPORTS({modal,today,accountSelect,bankSelect,cue,progressiveList,navigate,segmented,state,api,el,icon,button,input,field,helpIcon,select,muted,money,number,date,can,feature,toast,table,empty,paging,pageLink,skeleton,showOrder,showFinanceTitle:id=>financeModule?.titleDetail(id),openBank:query=>{financeModule?.prepareBank(query);return navigate('bank_reconciliation');},remotePicker,screens,formModal,refresh:renderView,getActions:()=>actions}) : null;
+    reportsModule = typeof window.AERP_REPORTS==='function' ? window.AERP_REPORTS({workspaceState,modal,today,accountSelect,bankSelect,cue,progressiveList,navigate,segmented,state,api,el,icon,button,input,field,helpIcon,select,muted,money,number,date,can,feature,toast,table,empty,paging,pageLink,skeleton,showOrder,showFinanceTitle:id=>financeModule?.titleDetail(id),openBank:query=>{financeModule?.prepareBank(query);return navigate('bank_reconciliation');},remotePicker,screens,formModal,refresh:renderView,getActions:()=>actions}) : null;
     dashboard = typeof window.AERP_DASHBOARD === 'function' ? window.AERP_DASHBOARD({ autoRead,progressiveList,cfg,today,segmented,showOverdue:direction=>financeModule?.showOverdue(direction),bankLogo:code=>cfg.assets+'banks/'+code+'.png',openStatement:id=>{reportsModule?.showStatement(id);navigate('report_analysis');}, state, api, el, button, input, field, select, money, number, date, cents, can, feature, muted, toast, empty, table, modal, listView, formModal, confirmCommand, exportCsv, navigate, renderView, showOrder,openPeriodReport:period=>{reportsModule.showSalesPeriod(period);return navigate('report_analysis');},icon,screens,pageLink,skeleton, getActions: () => actions }) : null;
-    financeModule=window.AERP_FINANCE?.({autoRead,progressiveList,empty,assets:cfg.assets,today,segmented,fileDrop,screens,bankLogo:code=>cfg.assets+'banks/'+code+'.png',accountSelect,bankSelect,formatMoneyInput,attachments:(...args)=>commerceModule.attachments(...args),state,term,api,el,button,input,field,helpIcon,select,muted,icon,money,number,date,cents,integer,can,feature,toast,modal,table,formModal,remotePicker,paging,pageLink,navigate,renderView,skeleton,openFinanceReport:(type,filters)=>{reportsModule?.showFinance(type,filters);navigate('report_analysis');},openCategoryReport:(basis,query={})=>{reportsModule?.showFinance('finance_categories',{basis,...query});navigate('report_analysis');},openStatement:accountId=>{reportsModule?.showStatement(accountId);navigate('report_analysis');},getActions:()=>actions});
+    const financeUI={workspaceState,autoRead,progressiveList,empty,assets:cfg.assets,today,segmented,fileDrop,screens,bankLogo:code=>cfg.assets+'banks/'+code+'.png',accountSelect,bankSelect,formatMoneyInput,attachments:(...args)=>commerceModule.attachments(...args),state,term,api,el,button,input,field,helpIcon,select,muted,icon,money,number,date,cents,integer,can,feature,toast,modal,table,formModal,remotePicker,paging,pageLink,navigate,renderView,skeleton,openFinanceReport:(type,filters)=>{reportsModule?.showFinance(type,filters);navigate('report_analysis');},openCategoryReport:(basis,query={})=>{reportsModule?.showFinance('finance_categories',{basis,...query});navigate('report_analysis');},openStatement:accountId=>{reportsModule?.showStatement(accountId);navigate('report_analysis');},getActions:()=>actions};
+    financeModule=window.AERP_FINANCE?.(financeUI);
     operationsModule=window.AERP_OPERATIONS?.({showOrder,importXml:()=>commerceModule.importXml(),state,api,el,button,input,field,select,choices,number,money,date,cents,integer,can,toast,modal,table,listView,remotePicker,formModal,confirmCommand,renderView,navigate,getActions:()=>actions,skeleton,paging,muted,pageLink,helpIcon,icon,expenseForm:()=>dashboard.expenseForm(),purchaseFinance:purchase=>purchase.financial_title_id?financeModule.titleDetail(purchase.financial_title_id):financeModule.titleForm('expense',{type:'purchase',id:purchase.id,total:purchase.total_cents,label:'Pagamento do recebimento #'+purchase.id})});
     myAccountModule=window.AERP_MY_ACCOUNT?.({modal,cfg,state,api,el,button,input,field,icon,onNameChange:name=>{cfg.currentAccountName=name;if(state.session?.user)state.session.user.account_name=name;},onSignedOut:()=>{clearSensitiveState();state.session=null;sidebar.inert=true;root.querySelector('.aerp-topbar').inert=true;companyChannel?.postMessage({type:'invalidate'});}});
     settingsModule=window.AERP_SETTINGS?.({assets:cfg.assets,shippingConnection,refreshShell:()=>{shell();return renderView();},companyIcons,companyColors,companyBadge,refreshCompanyLogo,companyIndex:()=>Math.max(0,(cfg.companies||[]).findIndex(company=>company.id===state.session?.company?.id)),openPreferences:section=>accountModule.open(section),setCompanyMenu:menu=>{
@@ -2329,7 +2440,15 @@
         if(action==='stock_review')return navigate('stock_counts');
         if(action==='pix_review'){if(typeof pdv?.openPixHistory==='function')return pdv.openPixHistory();toast('Atualize o módulo de ponto de venda para consultar o histórico Pix.',true);}
     }});
-    assistantModule=window.AERP_ASSISTANT?.({openProduct:async id=>{if(can('product_manage')){const product=await api('products/'+id);return productEditor.open(product);}navigate('products');},openOrder:id=>showOrder(id),openQuote:id=>commerceModule.quoteDetail(id),navigate,openTitle:id=>financeModule.titleDetail(id),openPrinting:()=>printingModule?.open(),cfg,state,api,el,button,input,field,icon,money,cents,integer,can,feature,toast,renderView,refreshAfterMutation:()=>state.view==='products'?catalogModule?.refresh():Promise.resolve(),
+    async function openHeraWorkflow(workflow){
+        if(!workflow||workflow.company_id!==state.session?.company?.id||typeof workflow.id!=='string')return;
+        const checked=await api('assistant/workflow','POST',{id:workflow.id});
+        const handlers={product:()=>productForm(),service:()=>productForm(null,null,'service'),customer:()=>contactForm('customer'),vendor:()=>contactForm('vendor'),quote:()=>commerceModule.quoteForm(),sale:()=>commerceModule.manualSaleForm(),payable:()=>financeModule.titleForm('expense'),receivable:()=>financeModule.titleForm('income'),receipt:()=>financeModule.receiptForm(),purchase:()=>operationsModule.createPurchase(),period_report:()=>navigate('reports'),catalog:()=>navigate('products'),recipes:()=>navigate('recipes'),banking:()=>navigate('bank_reconciliation'),titles:()=>navigate('payables')};
+        if(checked.id.startsWith('create.')){const id=checked.id.slice(7);if(Object.hasOwn(handlers,id))return handlers[id]();}
+        if(checked.id.startsWith('view.')&&routeVisible(checked.id.slice(5)))return navigate(checked.id.slice(5));
+        toast('Esta rotina não está disponível na sua navegação.',true);
+    }
+    assistantModule=window.AERP_ASSISTANT?.({openWorkflow:openHeraWorkflow,openProduct:async id=>{if(can('product_manage')){const product=await api('products/'+id);return productEditor.open(product);}navigate('products');},openOrder:id=>showOrder(id),openQuote:id=>commerceModule.quoteDetail(id),navigate,openTitle:id=>financeModule.titleDetail(id),openPrinting:()=>printingModule?.open(),cfg,state,api,el,button,input,field,icon,money,cents,integer,can,feature,toast,renderView,refreshAfterMutation:()=>state.view==='products'?catalogModule?.refresh():Promise.resolve(),
         isScanning:()=>Boolean(pdv?.isScanning?.()),openReport:report=>{
             if(!routeVisible('report_analysis')){toast('Análises indisponíveis na sua navegação.',true);return;}
             reportsModule?.fromAssistant(report);
@@ -2363,5 +2482,6 @@
         clearSensitiveState();state.session=null;++state.token;root.querySelectorAll('dialog').forEach(node=>{node.close();node.remove();});sidebar?.replaceChildren();actions?.replaceChildren();root.querySelector('.aerp-topbar').inert=true;
         main?.replaceChildren(empty('Empresa alterada em outra aba',pending?'Atualize o acesso. Se havia um envio em andamento, confira o resultado na empresa de origem.':'Atualize o acesso para carregar a empresa selecionada.',button('Atualizar acesso',()=>location.reload(),'is-primary')));
     });
+    groupsModule=window.AERP_GROUPS?.({permissionNames,financeUI,state,api,el,button,input,field,select,icon,money,modal,formModal,toast,enterCompany:id=>changeCompany(id),open:showGroup,companyBadge,addCompany:addCompanyOrGroup,assets:cfg.assets,directory:()=>cfg.companies||[]});
     init();
 })();

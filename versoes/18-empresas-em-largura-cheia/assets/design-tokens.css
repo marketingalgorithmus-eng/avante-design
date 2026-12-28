@@ -1,0 +1,121 @@
+/* Avante v3. The final tokens.css block in the team's prototype takes precedence. */
+@font-face {
+    font-family: "DM Sans";
+    src: url("fonts/dm-sans-regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "DM Sans";
+    src: url("fonts/dm-sans-bold.woff2") format("woff2");
+    font-weight: 700 900;
+    font-style: normal;
+    font-display: swap;
+}
+:root {
+    --av-canvas: hsl(220 38% 96%);
+    --av-canvas-art:
+        radial-gradient(55% 60% at 18% 20%, hsl(216 95% 89% / .85), transparent 70%),
+        radial-gradient(45% 50% at 88% 88%, hsl(226 92% 90% / .8), transparent 70%),
+        radial-gradient(35% 40% at 82% 8%, hsl(204 90% 93% / .6), transparent 70%);
+    --av-ink: hsl(223 45% 14%);
+    --av-card: white;
+    --av-muted: hsl(222 14% 40%);
+    --av-surface: hsl(220 45% 97%);
+    --av-line: hsl(220 30% 91%);
+    --av-input: hsl(220 16% 57%);
+    --av-blue: hsl(217 92% 47%);
+    --av-blue-hover: hsl(217 92% 41%);
+    --av-blue-press: hsl(217 92% 35%);
+    --av-blue-soft: hsl(216 90% 95%);
+    --av-blue-text: hsl(216 85% 34%);
+    --av-warning: hsl(36 100% 27%);
+    --av-warning-soft: hsl(39 88% 94%);
+    --av-error: hsl(4 76% 40%);
+    --av-error-soft: hsl(0 81% 96%);
+    --av-calendar-in: hsl(153 76% 32%);
+    --av-calendar-out: hsl(5 73% 45%);
+    --av-calendar-both: hsl(43 92% 35%);
+    --av-sky: hsl(204 92% 34%);
+    --av-sky-soft: hsl(204 95% 96%);
+    --av-indigo: hsl(236 64% 48%);
+    --av-indigo-soft: hsl(236 90% 97%);
+    --av-navy: hsl(223 72% 22%);
+    --av-navy-soft: hsl(223 60% 94%);
+    --av-panel-blue: var(--av-blue);
+    --av-panel-more: hsl(214 100% 97%);
+    --av-on-blue: white;
+    --av-on-action: white;
+    --av-brand: var(--av-panel-blue);
+    --av-dark-card: var(--av-navy);
+    --av-shadow-card: 0 1px 2px hsl(223 60% 20% / .04), 0 8px 24px hsl(223 60% 30% / .06);
+    --av-shadow-popup: 0 24px 64px hsl(223 60% 15% / .24);
+    --av-shadow-action: 0 8px 20px hsl(217 92% 40% / .22);
+    --av-radius-card: 18px;
+    --av-radius-control: 10px;
+    --av-radius-modal: 22px;
+    --av-pill: 999px;
+    --av-ease: cubic-bezier(.2,.75,.25,1);
+    --av-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --av-display: "DM Sans", var(--av-sans);
+    --av-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+:root[data-avante-theme=dark] {
+    color-scheme: dark;
+    background: hsl(222 30% 7%);
+    --av-canvas: hsl(222 30% 7%);
+    --av-canvas-art:
+        radial-gradient(55% 60% at 18% 20%, hsl(218 70% 18% / .9), transparent 70%),
+        radial-gradient(45% 50% at 88% 88%, hsl(232 60% 18% / .85), transparent 70%);
+    --av-ink: hsl(220 20% 94%);
+    --av-card: hsl(222 18% 10%);
+    --av-muted: hsl(220 10% 70%);
+    --av-surface: hsl(222 16% 14%);
+    --av-line: hsl(222 14% 23%);
+    --av-input: hsl(222 14% 43%);
+    --av-blue: hsl(214 95% 65%);
+    --av-blue-hover: hsl(214 95% 72%);
+    --av-blue-press: hsl(214 95% 77%);
+    --av-blue-soft: hsl(216 60% 17%);
+    --av-blue-text: hsl(214 95% 76%);
+    --av-warning: hsl(40 95% 74%);
+    --av-warning-soft: hsl(36 60% 15%);
+    --av-error: hsl(4 92% 79%);
+    --av-error-soft: hsl(4 45% 16%);
+    --av-calendar-in: hsl(151 62% 68%);
+    --av-calendar-out: hsl(6 92% 74%);
+    --av-calendar-both: hsl(44 92% 68%);
+    --av-sky: hsl(204 90% 70%);
+    --av-sky-soft: hsl(210 40% 13%);
+    --av-indigo: hsl(236 85% 82%);
+    --av-indigo-soft: hsl(232 30% 16%);
+    --av-navy: hsl(223 55% 20%);
+    --av-navy-soft: hsl(222 40% 16%);
+    --av-panel-blue: hsl(218 70% 28%);
+    --av-panel-more: hsl(220 35% 14%);
+    --av-on-action: hsl(222 30% 8%);
+    --av-shadow-card: 0 1px 2px hsl(220 50% 3% / .3);
+    --av-shadow-popup: 0 24px 56px hsl(220 50% 3% / .65);
+    --av-shadow-action: 0 8px 20px hsl(218 80% 7% / .32);
+}
+
+/* Shared icon tones. Text and symbols identify the meaning independently of color. */
+:root {
+    --av-cue-catalog: var(--av-blue-text);
+    --av-cue-catalog-bg: var(--av-blue-soft);
+    --av-cue-people: var(--av-indigo);
+    --av-cue-people-bg: var(--av-indigo-soft);
+    --av-cue-buying: var(--av-warning);
+    --av-cue-buying-bg: var(--av-warning-soft);
+    --av-cue-income: var(--av-blue-text);
+    --av-cue-income-bg: var(--av-blue-soft);
+    --av-cue-outgoing: var(--av-indigo);
+    --av-cue-outgoing-bg: var(--av-indigo-soft);
+    --av-cue-bank: var(--av-sky);
+    --av-cue-bank-bg: var(--av-sky-soft);
+    --av-cue-fiscal: var(--av-indigo);
+    --av-cue-fiscal-bg: var(--av-indigo-soft);
+    --av-cue-insight: var(--av-indigo);
+    --av-cue-insight-bg: var(--av-indigo-soft);
+}

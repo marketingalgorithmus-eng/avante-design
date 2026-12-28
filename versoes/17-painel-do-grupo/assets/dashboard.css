@@ -1,0 +1,3089 @@
+/* Adapted from BrikPanel 3.3.24, Brksoft, GPL-2.0-or-later. Original layout and component transitions preserved. */
+/* =============================================================================
+   BrikPanel Dashboard - Shopify-Inspired Analytics
+   ============================================================================= */
+
+.aerp-insights {
+    --bp-bg:var(--cor-recuo);
+    --bp-card:var(--cor-cartao);
+    --bp-text:var(--cor-texto);
+    --bp-text-secondary:var(--cor-texto-2);
+    --bp-text-muted:var(--cor-texto-2);
+    --bp-border:var(--cor-linha);
+    --bp-input-border:var(--cor-linha-campo);
+    --bp-input-focus:#303030;
+    --bp-primary:#303030;
+    --bp-primary-hover:#1a1a1a;
+    --bp-success:#1a8917;
+    --bp-error:#d72c0d;
+}
+
+/* Layout */
+.aerp-bp-dashboard {
+    padding:1.5rem 1rem 3rem;
+    max-width:100%;
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    color:var(--bp-text);
+    line-height:1.5;
+    /* The help-hint tooltips are position:absolute and, while hidden, still sit
+       in their default rightward position (left:-8px, up to 300px wide). On a
+       phone the tooltips anchored to right-column cards spilled past the
+       viewport and gave the whole page a horizontal scroll ("sağ kayma").
+       `clip` removes that overflow on the X axis only — vertical content still
+       flows into the page scroll, and a tooltip the user actually opens flips
+       leftward (aerp-bp-dashboard.js) so it stays inside this box and fully
+       readable. `clip` (not `hidden`) is required so it does NOT turn the
+       dashboard into its own scroll container. */
+    overflow-x:clip;
+}
+
+/* Header
+   Levels set by aerp-bp-fit-row.js (the PHP lists them): one line while it
+   fits (title, Copy everything, ad platforms, Export Excel, date buttons);
+   `is-fold` puts ad platforms and Export in "More actions"; `is-two-rows`
+   gives the date buttons their own row; `is-preset-grid` makes them an even
+   3 x 2 grid; `is-stacked-main` puts the buttons under the title;
+   `is-icon-copy` shows Copy everything as its icon (last resort). The main
+   group is `display: contents` on one line. */
+.aerp-bp-dash-header {
+    --bp-overflow-size:1.875rem; /* "More actions" as tall as the buttons */
+    display:flex;
+    align-items:center;
+    flex-wrap:nowrap;
+    gap:0.75rem;
+    margin-bottom:1.25rem;
+}
+
+.aerp-bp-dash-header-main {
+    display:contents;
+}
+
+.aerp-bp-dash-header h1 {
+    font-size:1.375rem;
+    font-weight:600;
+    margin:0;
+    margin-inline-end:auto;
+    color:var(--bp-text);
+    white-space:nowrap;
+    order:0;
+}
+
+.aerp-bp-dash-actions {
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+    flex:none;
+    order:1;
+}
+
+.aerp-bp-dash-range-wrap {
+    position:relative;
+    flex:none;
+    order:2;
+}
+
+.aerp-bp-dash-header.is-two-rows {
+    flex-wrap:wrap;
+    row-gap:0.75rem;
+}
+
+.aerp-bp-dash-header.is-two-rows .aerp-bp-dash-header-main {
+    display:flex;
+    align-items:center;
+    gap:0.75rem;
+    flex:1 1 100%;
+    min-width:0;
+}
+
+.aerp-bp-dash-header.is-two-rows .aerp-bp-dash-range-wrap {
+    flex:1 1 100%;
+    min-width:0;
+}
+
+.aerp-bp-dash-header.is-stacked-main .aerp-bp-dash-header-main {
+    flex-wrap:wrap;
+    row-gap:0.625rem;
+}
+
+.aerp-bp-dash-header.is-stacked-main .aerp-bp-dash-header-main h1 {
+    flex:1 1 100%;
+}
+
+.aerp-bp-dash-header.is-stacked-main .aerp-bp-dash-actions {
+    flex:1 1 100%;
+    justify-content:space-between;
+}
+
+.aerp-bp-dash-header.is-icon-copy .aerp-bp-dash-copy-label {
+    position:absolute;
+    width:1px;
+    height:1px;
+    margin:-1px;
+    padding:0;
+    overflow:hidden;
+    clip:rect(0 0 0 0);
+    white-space:nowrap;
+    border:0;
+}
+
+.aerp-bp-dash-header.is-icon-copy .aerp-bp-dash-copy-summary {
+    padding-inline:0.5rem;
+}
+
+.aerp-bp-dash-presets {
+    display:flex;
+    gap:0;
+    border:1px solid var(--bp-border);
+    border-radius:0.5rem;
+    overflow:hidden;
+    background:var(--bp-card);
+}
+
+/* Dividers on the end side: the same rule serves right-to-left pages. */
+.aerp-bp-dash-preset {
+    padding:0.4375rem 0.75rem;
+    font-size:0.8125rem;
+    font-weight:500;
+    border:none;
+    border-inline-end:1px solid var(--bp-border);
+    background:transparent;
+    color:var(--bp-text-secondary);
+    cursor:pointer;
+    transition:all 0.15s ease;
+    white-space:nowrap;
+}
+
+.aerp-bp-dash-preset:last-child {
+    border-inline-end:none;
+}
+
+/* Narrow: six equal buttons in three columns, each with its own frame; a
+   wrapped segmented control lost its dividers and corners (field test C6). */
+.aerp-bp-dash-header.is-preset-grid .aerp-bp-dash-presets {
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:0.375rem;
+    border:0;
+    border-radius:0;
+    overflow:visible;
+    background:transparent;
+}
+
+.aerp-bp-dash-header.is-preset-grid .aerp-bp-dash-preset {
+    padding:0.5rem 0.375rem;
+    border:1px solid var(--bp-border);
+    border-radius:0.5rem;
+    background:var(--bp-card);
+    text-align:center;
+    white-space:normal;
+    line-height:1.2;
+}
+
+.aerp-bp-dash-header.is-preset-grid .aerp-bp-dash-preset.active {
+    border-color:var(--bp-primary);
+    background:var(--bp-primary);
+}
+
+.aerp-bp-dash-preset:hover {
+    background:var(--cor-recuo);
+    color:var(--bp-text);
+}
+
+.aerp-bp-dash-preset.active {
+    background:var(--bp-primary);
+    color:#fff;
+}
+
+.aerp-bp-dash-custom-range {
+    position:absolute;
+    top:calc(100% + 0.375rem);
+    inset-inline-end:0;
+    z-index:100;
+}
+
+.aerp-bp-dash-custom-range input {
+    padding:0.4375rem 0.75rem;
+    font-size:0.8125rem;
+    border:1px solid var(--bp-input-border);
+    border-radius:0.5rem;
+    color:var(--bp-text);
+    background:var(--bp-card);
+    min-width:220px;
+    box-shadow:0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.aerp-bp-dash-custom-range input:focus {
+    outline:none;
+    border-color:var(--bp-input-focus);
+    box-shadow:0 0 0 1px var(--bp-input-focus);
+}
+
+/* ===== Summary Cards ===== */
+.aerp-bp-dash-cards {
+    display:grid;
+    grid-template-columns:repeat(5, 1fr);
+    gap:0.875rem;
+    margin-bottom:1.25rem;
+}
+
+.aerp-bp-dash-card {
+    background:var(--bp-card);
+    border:1px solid var(--bp-border);
+    border-radius:0.75rem;
+    padding:1.125rem 1.25rem;
+    box-shadow:0 1px 3px rgba(0, 0, 0, 0.08);
+    display:flex;
+    flex-direction:column;
+    gap:0.25rem;
+    transition:box-shadow 0.15s ease;
+}
+
+.aerp-bp-dash-card:hover {
+    box-shadow:0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.aerp-bp-dash-card-label {
+    font-size:0.8125rem;
+    font-weight:550;
+    color:var(--bp-text-secondary);
+}
+
+/* A card's first line: its name, "?" and "!" on the start side, its buttons
+   ("+", the breakdown chevron, ROAS refresh) on the end side, in the flow.
+   The buttons used to sit in the corner by absolute position with space held
+   back in the label for them: a translated label or the "!" ran under the "+"
+   on a phone, or the "!" dropped to a second line and made that card taller
+   than its neighbours (field test C9). The name ends in "…" only when the line
+   has no room at all. */
+.aerp-bp-dash-card-head {
+    display:flex;
+    align-items:center;
+    gap:0.25rem;
+    min-width:0;
+}
+
+.aerp-bp-dash-card-head > .aerp-bp-dash-card-label {
+    display:flex;
+    align-items:center;
+    flex:1 1 auto;
+    min-width:0;
+}
+
+.aerp-bp-dash-card-label-text {
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.aerp-bp-dash-card-head .aerp-bp-dash-card-label > :not(.aerp-bp-dash-card-label-text) {
+    flex:none;
+}
+
+.aerp-bp-dash-card-tools {
+    display:inline-flex;
+    align-items:center;
+    gap:0.125rem;
+    flex:none;
+    margin-block:-0.1875rem;
+    margin-inline-end:-0.375rem;
+}
+
+.aerp-bp-dash-card-value {
+    font-size:1.5rem;
+    font-weight:650;
+    color:var(--bp-text);
+    line-height:1.2;
+}
+
+.aerp-bp-dash-card-value .woocommerce-Price-amount {
+    font-size:inherit;
+    font-weight:inherit;
+}
+
+.aerp-bp-dash-card-delta {
+    font-size:0.75rem;
+    font-weight:550;
+    min-height:1.125rem;
+}
+
+.aerp-bp-dash-card-delta.positive {
+    color:var(--bp-success);
+}
+
+.aerp-bp-dash-card-delta.negative {
+    color:var(--bp-error);
+}
+
+.aerp-bp-dash-card-delta.neutral {
+    color:var(--bp-text-muted);
+}
+
+/* No-baseline period ("New"): distinct from a flat "--" but not styled as
+   growth, since there's nothing to compare against. */
+.aerp-bp-dash-card-delta.is-new {
+    color:var(--bp-text-secondary);
+    font-weight:600;
+}
+
+/* Data-quality caution on the Cost of Goods card — missing costs make the
+   Net profit optimistic, so flag it in the error tone (the only accent the
+   monochrome palette allows) without an arrow. */
+.aerp-bp-dash-card-delta.warn {
+    color:var(--bp-error);
+    font-weight:600;
+}
+
+/* Orders card: the change and the units sold share one line, so the card
+   stays as tall as its neighbours. When the card is too narrow the units
+   drop under the change instead of being cut. The dot between them sits in
+   the column gap; on a wrapped line that gap is outside the box, so
+   overflow clips the dot instead of leaving it at the start of the line. */
+.aerp-bp-dash-card-foot {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    column-gap:0.75rem;
+    min-width:0;
+    overflow:hidden;
+}
+
+.aerp-bp-dash-card-items {
+    position:relative;
+    min-width:0;
+    font-size:0.75rem;
+    font-weight:500;
+    line-height:1.125rem;
+    color:var(--bp-text-muted);
+    overflow-wrap:anywhere;
+}
+
+.aerp-bp-dash-card-items::before {
+    content:"\00B7";
+    position:absolute;
+    inset-inline-start:-0.5rem;
+    font-weight:700;
+}
+
+/* Compact catalog-size line under the Low Stock heading: quiet, monochrome
+   reference info (products / variations / sellable items), not a headline
+   metric — it sits right below the panel title without its own card. */
+.aerp-bp-dash-inv-line {
+    margin:-0.25rem 0 0.875rem;
+    font-size:0.75rem;
+    font-weight:500;
+    color:var(--bp-text-muted);
+    line-height:1.4;
+    cursor:default;
+}
+
+/* Net profit shown while some sold items have no cost on file: a quiet,
+   monochrome "!" next to the label instead of a loud card border. It
+   reveals what to fix on hover, focus or a tap; the bubble is placed by
+   front-end/shared/aerp-bp-tip.js (a phone's half-width card used to cut
+   it down to a sliver). */
+.aerp-bp-dash-flag {
+    --bp-tip-w:242px;
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:15px;
+    height:15px;
+    margin-inline-start:0.375rem;
+    border-radius:50%;
+    border:1px solid var(--bp-text-muted);
+    color:var(--bp-text-secondary);
+    cursor:help;
+    vertical-align:middle;
+    transition:border-color 0.15s ease, color 0.15s ease;
+}
+
+.aerp-bp-dash-flag:hover,
+.aerp-bp-dash-flag:focus-visible,
+.aerp-bp-dash-flag.is-bp-tip-open {
+    border-color:var(--bp-text);
+    color:var(--bp-text);
+    outline:none;
+}
+
+.aerp-bp-dash-flag-mark {
+    font-size:0.625rem;
+    font-weight:700;
+    line-height:1;
+}
+
+/* The look only; the shared arrow takes this background and border. */
+.aerp-bp-dash-flag-tip {
+    padding:0.5rem 0.625rem;
+    background:var(--bp-card);
+    color:var(--bp-text-secondary);
+    font-size:0.75rem;
+    font-weight:500;
+    line-height:1.45;
+    border:1px solid var(--bp-border);
+    border-radius:0.5rem;
+    box-shadow:0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* "Cost missing on N items": wider, a heading and a scrolling list of the
+   products to fix, so the merchant sees which ones without leaving the
+   dashboard. Both widths are border-box (340 content + padding + border);
+   aerp-bp-tip--interactive lets the pointer into it to scroll the list. */
+.aerp-bp-dash-flag-tip-list {
+    --bp-tip-width:366px;
+    --bp-tip-w:446px;
+    padding:0.625rem 0.75rem;
+}
+
+.aerp-bp-dash-flag-tip-title {
+    display:block;
+    margin-bottom:0.375rem;
+    color:var(--bp-text);
+    font-size:0.75rem;
+    font-weight:600;
+}
+
+.aerp-bp-dash-flag-tip-items {
+    margin:0;
+    padding:0;
+    list-style:none;
+    max-height:220px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+}
+
+.aerp-bp-dash-flag-tip-item {
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:0.5rem;
+    padding:0.25rem 0;
+    border-top:1px solid var(--bp-border);
+    font-size:0.75rem;
+    line-height:1.35;
+    color:var(--bp-text-secondary);
+}
+
+.aerp-bp-dash-flag-tip-items > .aerp-bp-dash-flag-tip-item:first-child {
+    border-top:0;
+}
+
+.aerp-bp-dash-flag-tip-item-name {
+    flex:1;
+    min-width:0;
+    overflow-wrap:anywhere;
+    color:var(--bp-text);
+    font-weight:500;
+}
+
+.aerp-bp-dash-flag-tip-item-meta {
+    flex-shrink:0;
+    color:var(--bp-text-muted);
+    font-variant-numeric:tabular-nums;
+}
+
+.aerp-bp-dash-flag-tip-item-meta .woocommerce-Price-amount,
+.aerp-bp-dash-flag-tip-item-meta bdi {
+    color:inherit;
+    font-size:inherit;
+}
+
+.aerp-bp-dash-flag-tip-item-unlinked {
+    color:var(--bp-text-muted);
+    font-style:normal;
+    font-weight:400;
+    font-size:0.6875rem;
+}
+
+/* ===== Profit section ===== */
+.aerp-bp-dash-profit {
+    margin-bottom:1.25rem;
+}
+
+/* Higher specificity (.aerp-bp-dash-profit .…) so this always wins over the
+   shared `.aerp-bp-dash-cards` responsive rules regardless of source order.
+   align-items:start so expanding the Expenses breakdown grows only that card
+   downward — the other three stay compact and top-aligned. */
+.aerp-bp-dash-profit .aerp-bp-dash-cards-profit {
+    grid-template-columns:repeat(4, 1fr);
+    margin-bottom:0;
+    align-items:start;
+}
+
+/* The Cost of Goods and Expenses cards are optional (Settings ▸ Dashboard ▸
+   Profit section fields), so the row can hold 2, 3 or 4 cards. Match the
+   column count to what actually renders so hidden cards never leave a gap. */
+.aerp-bp-dash-profit .aerp-bp-dash-cards-profit.bp-profit-cols-2 {
+    grid-template-columns:repeat(2, 1fr);
+}
+.aerp-bp-dash-profit .aerp-bp-dash-cards-profit.bp-profit-cols-3 {
+    grid-template-columns:repeat(3, 1fr);
+}
+.aerp-bp-dash-profit .aerp-bp-dash-cards-profit.bp-profit-cols-4 {
+    grid-template-columns:repeat(4, 1fr);
+}
+
+.aerp-bp-dash-cards-profit .aerp-bp-dash-card-delta-static {
+    color:var(--bp-text-muted);
+    font-weight:500;
+}
+
+/* Keep every profit sub-label to a single line. Long deltas — the COGS
+   warning ("cost missing on N items — profit overstated") and the Net profit
+   trend ("↑ 507% · 64.4% of revenue") — otherwise wrap to two lines in the
+   4-column range (≤1500px), growing only that one card and breaking the row's
+   top alignment (the row uses align-items:start so the Expenses breakdown can
+   expand alone, so cards do NOT auto-equalize). Clamping to one line keeps all
+   four cards the same height at any width; the COGS detail still lives in the
+   "!" tooltip next to its label. */
+.aerp-bp-dash-cards-profit .aerp-bp-dash-card-delta {
+    display:block;
+    max-width:100%;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+/* ---- Breakdown: collapsible list inside the Expenses and Revenue cards ---- */
+.aerp-bp-dash-card[data-metric="profit_expenses"],
+.aerp-bp-dash-card[data-metric="profit_revenue"] {
+    position:relative;
+}
+
+/* Icon-only buttons in the card's head row (.aerp-bp-dash-card-tools): no
+   taller than the label line, so every card keeps the same height; only
+   expanding grows the Expenses card. */
+.aerp-bp-dash-bd-toggle {
+    appearance:none;
+    -webkit-appearance:none;
+    background:none;
+    border:0;
+    padding:0.1875rem;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    color:var(--bp-text-muted);
+    line-height:0;
+    border-radius:0.375rem;
+    transition:color 0.15s ease, background-color 0.15s ease;
+}
+
+.aerp-bp-dash-bd-toggle:hover {
+    color:var(--bp-text);
+    background:var(--bp-bg);
+}
+
+.aerp-bp-dash-bd-toggle:focus-visible {
+    outline:none;
+    box-shadow:0 0 0 2px var(--bp-text);
+}
+
+.aerp-bp-dash-bd-toggle[hidden] {
+    display:none;
+}
+
+/* "+" quick add-expense button, before the breakdown chevron in the head row. */
+.aerp-bp-dash-bd-add {
+    appearance:none;
+    -webkit-appearance:none;
+    background:none;
+    border:0;
+    padding:0.1875rem;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    color:var(--bp-text-muted);
+    line-height:0;
+    border-radius:0.375rem;
+    transition:color 0.15s ease, background-color 0.15s ease;
+}
+
+.aerp-bp-dash-bd-add:hover {
+    color:var(--bp-text);
+    background:var(--bp-bg);
+}
+
+.aerp-bp-dash-bd-add:focus-visible {
+    outline:none;
+    box-shadow:0 0 0 2px var(--bp-text);
+}
+
+.aerp-bp-dash-bd-chevron {
+    transition:transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.aerp-bp-dash-card.is-bd-open .aerp-bp-dash-bd-chevron {
+    transform:rotate(180deg);
+}
+
+/* Grid-rows 0fr → 1fr collapse (BrikPanel design-system technique) */
+.aerp-bp-dash-bd-collapse {
+    display:grid;
+    grid-template-rows:0fr;
+    opacity:0;
+    /* Cancel the parent card's flex `gap` while collapsed so the Expenses
+       card stays pixel-identical to the other three. */
+    margin-top:-0.25rem;
+    transition:grid-template-rows 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.aerp-bp-dash-card.is-bd-open .aerp-bp-dash-bd-collapse {
+    margin-top:0;
+}
+
+.aerp-bp-dash-card.is-bd-open .aerp-bp-dash-bd-collapse {
+    grid-template-rows:1fr;
+    opacity:1;
+}
+
+.aerp-bp-dash-bd-inner {
+    overflow:hidden;
+    min-height:0;
+}
+
+.aerp-bp-dash-bd-list {
+    margin-top:0.75rem;
+    padding-top:0.75rem;
+    border-top:1px solid var(--bp-border);
+    display:flex;
+    flex-direction:column;
+    gap:0.375rem;
+}
+
+.aerp-bp-dash-bd-row {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:0.125rem 0.75rem;
+    font-size:0.75rem;
+    line-height:1.4;
+}
+
+/* Expenses filed under another one. Both lines carry their own amount because
+   nesting never merges money, so the ONLY job of this styling is to make the
+   belonging obvious — indentation alone was too quiet to read at this size, so
+   the children hang off a connector drawn down their left edge, ending in a
+   short tick into each label. The literal fallbacks matter because an
+   unresolved var() computes to nothing, which would erase the colour. */
+.aerp-bp-dash-bd-row.is-parent {
+    margin-top:0.4375rem;
+}
+
+.aerp-bp-dash-bd-row.is-parent:first-child {
+    margin-top:0;
+}
+
+.aerp-bp-dash-bd-row.is-parent .aerp-bp-dash-bd-k {
+    color:var(--bp-text, var(--cor-texto));
+    font-weight:600;
+}
+
+.aerp-bp-dash-bd-row.is-child .aerp-bp-dash-bd-k {
+    position:relative;
+    padding-inline-start:1rem;
+    color:var(--bp-text-muted, var(--cor-texto-2));
+    font-weight:400;
+}
+
+/* The spine. It starts above the row so it bridges the list's row gap and meets
+   the line above, and runs to the bottom so consecutive children share one
+   unbroken rule. */
+.aerp-bp-dash-bd-row.is-child .aerp-bp-dash-bd-k::before {
+    content:"";
+    position:absolute;
+    inset-inline-start:0.25rem;
+    top:-0.5rem;
+    bottom:0;
+    border-inline-start:1px solid var(--bp-border, var(--cor-linha));
+}
+
+/* Last of a run: stop the spine at the tick instead of letting it dangle. */
+.aerp-bp-dash-bd-row.is-child-last .aerp-bp-dash-bd-k::before {
+    bottom:50%;
+}
+
+/* The tick from the spine into the label. */
+.aerp-bp-dash-bd-row.is-child .aerp-bp-dash-bd-k::after {
+    content:"";
+    position:absolute;
+    inset-inline-start:0.25rem;
+    top:50%;
+    width:0.375rem;
+    border-top:1px solid var(--bp-border, var(--cor-linha));
+}
+
+/* A parent name that has no expense of its own in the viewed window: a heading
+   with nothing to show on the right. Muted so it never reads as a zero cost. */
+.aerp-bp-dash-bd-row.is-label .aerp-bp-dash-bd-k {
+    color:var(--bp-text-muted, var(--cor-texto-2));
+    font-weight:600;
+}
+
+.aerp-bp-dash-bd-k {
+    color:var(--bp-text-secondary);
+    font-weight:550;
+    min-width:0;
+    overflow-wrap:break-word;
+}
+
+/* Remove control on a breakdown line. Always in the layout so hovering never
+   nudges the row; only its opacity changes. Kept reachable by keyboard, where
+   it becomes visible on focus. */
+.aerp-bp-dash-bd-x {
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:18px;
+    height:18px;
+    margin-inline-start:0.125rem;
+    padding:0;
+    border:0;
+    border-radius:0.25rem;
+    background:transparent;
+    color:var(--bp-text-muted, var(--cor-texto-2));
+    cursor:pointer;
+    opacity:0;
+    transition:opacity 0.12s ease, color 0.12s ease, background 0.12s ease;
+}
+
+.aerp-bp-dash-bd-row:hover .aerp-bp-dash-bd-x,
+.aerp-bp-dash-bd-x:focus-visible {
+    opacity:1;
+}
+
+.aerp-bp-dash-bd-x:hover {
+    color:var(--bp-error, var(--cor-erro));
+    background:var(--bp-bg, var(--cor-recuo));
+}
+
+.aerp-bp-dash-bd-x:focus-visible {
+    outline:none;
+    box-shadow:0 0 0 1px var(--bp-text, #303030);
+}
+
+.aerp-bp-dash-bd-x.is-busy {
+    opacity:1;
+    cursor:default;
+    animation:aerp-bp-dash-x-pulse 0.9s ease-in-out infinite;
+}
+
+@keyframes aerp-bp-dash-x-pulse {
+    0%, 100% { opacity:1; }
+    50%      { opacity:0.35; }
+}
+
+/* Touch and coarse pointers have no hover, so the control must stay visible. */
+@media (hover: none) {
+    .aerp-bp-dash-bd-x { opacity:1; }
+}
+
+/* margin-inline-start: auto keeps the amount at the end of its line, also
+   when the row wraps and it sits under the name on a line of its own. */
+.aerp-bp-dash-bd-v {
+    color:var(--bp-text);
+    font-weight:650;
+    white-space:nowrap;
+    margin-inline-start:auto;
+}
+
+.aerp-bp-dash-bd-v .woocommerce-Price-amount {
+    font-size:inherit;
+    font-weight:inherit;
+}
+
+.aerp-bp-dash-bd-pct {
+    color:var(--bp-text-muted);
+    font-weight:550;
+    margin-inline-start:0.25rem;
+}
+
+/* Revenue breakdown row variants: a deduction (Returns) reads in the error
+   tone, the Net revenue line is the bold total, and informational rows
+   (Coupons, already inside the order totals) sit quietly below a hairline. */
+.aerp-bp-dash-bd-row-deduct .aerp-bp-dash-bd-v {
+    color:var(--bp-error);
+}
+
+.aerp-bp-dash-bd-row-total {
+    margin-top:0.125rem;
+    padding-top:0.375rem;
+    border-top:1px solid var(--bp-border);
+}
+
+.aerp-bp-dash-bd-row-total .aerp-bp-dash-bd-k,
+.aerp-bp-dash-bd-row-total .aerp-bp-dash-bd-v {
+    color:var(--bp-text);
+    font-weight:700;
+}
+
+.aerp-bp-dash-bd-row-info .aerp-bp-dash-bd-k,
+.aerp-bp-dash-bd-row-info .aerp-bp-dash-bd-v {
+    color:var(--bp-text-muted);
+    font-weight:550;
+}
+
+/* ===== Add-expense modal ===== */
+.aerp-bp-exp-modal[hidden] { display:none; }
+.aerp-bp-exp-modal {
+    position:fixed;
+    inset:0;
+    z-index:100000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:1rem;
+}
+.aerp-bp-exp-modal-overlay {
+    position:absolute;
+    inset:0;
+    background:rgba(0, 0, 0, 0.35);
+}
+.aerp-bp-exp-modal-card {
+    position:relative;
+    width:100%;
+    max-width:420px;
+    background:var(--bp-card, var(--cor-cartao));
+    border:1px solid var(--bp-border, var(--cor-linha));
+    border-radius:0.75rem;
+    box-shadow:0 10px 40px rgba(0, 0, 0, 0.18);
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    animation:aerp-bp-exp-pop 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes aerp-bp-exp-pop {
+    from { transform:translateY(8px) scale(0.98); opacity:0; }
+    to   { transform:none; opacity:1; }
+}
+.aerp-bp-exp-modal-head {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:1rem 1.25rem;
+    border-bottom:1px solid var(--bp-border, var(--cor-linha));
+}
+.aerp-bp-exp-modal-head h2 {
+    margin:0;
+    font-size:1.0625rem;
+    font-weight:600;
+    color:var(--bp-text, var(--cor-texto));
+}
+.aerp-bp-exp-modal-x {
+    background:none;
+    border:0;
+    padding:0.25rem;
+    cursor:pointer;
+    color:var(--bp-text-muted, var(--cor-texto-2));
+    line-height:0;
+    border-radius:0.375rem;
+}
+.aerp-bp-exp-modal-x:hover { color:var(--bp-text, var(--cor-texto)); background:var(--bp-bg, var(--cor-recuo)); }
+.aerp-bp-exp-modal-body { padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem; }
+.aerp-bp-exp-row2 { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; }
+/* An explicit display on the grid/flex rows beats the UA `[hidden]{display:none}`
+   rule, so the JS `.hidden = true` (used to drop Date+Repeats for a percentage
+   cost) would otherwise leave them visible. Re-assert display:none for [hidden]. */
+.aerp-bp-exp-row2[hidden], .aerp-bp-exp-field[hidden] { display:none; }
+.aerp-bp-exp-field { display:flex; flex-direction:column; gap:0.375rem; }
+.aerp-bp-exp-field label {
+    font-size:0.8125rem;
+    font-weight:600;
+    color:var(--bp-text, var(--cor-texto));
+}
+.aerp-bp-exp-field input,
+.aerp-bp-exp-field select {
+    width:100%;
+    box-sizing:border-box;
+    padding:0.625rem 0.75rem;
+    font-size:0.875rem;
+    color:var(--bp-text, var(--cor-texto));
+    background:var(--cor-cartao);
+    border:1px solid var(--bp-input-border, var(--cor-linha-campo));
+    border-radius:0.5rem;
+    line-height:1.4;
+}
+/* One quiet line under the "Part of" picker. It carries the only thing the
+   label cannot say on its own — that filing a cost under another one does not
+   merge the two amounts. */
+.aerp-bp-exp-hint {
+    margin:0.375rem 0 0;
+    color:var(--bp-text-muted, var(--cor-texto-2));
+    font-size:0.6875rem;
+    font-weight:400;
+    line-height:1.4;
+}
+.aerp-bp-exp-optional {
+    color:var(--bp-text-muted, var(--cor-texto-2));
+    font-size:0.6875rem;
+    font-weight:400;
+}
+.aerp-bp-exp-field input:focus,
+.aerp-bp-exp-field select:focus {
+    outline:none;
+    border-color:var(--bp-input-focus, var(--cor-linha-campo));
+    box-shadow:0 0 0 1px var(--bp-input-focus, #303030);
+}
+.aerp-bp-exp-input-group {
+    display:flex;
+    align-items:stretch;
+    border:1px solid var(--bp-input-border, var(--cor-linha-campo));
+    border-radius:0.5rem;
+    overflow:hidden;
+}
+.aerp-bp-exp-input-group:focus-within {
+    border-color:var(--bp-input-focus, var(--cor-linha-campo));
+    box-shadow:0 0 0 1px var(--bp-input-focus, #303030);
+}
+.aerp-bp-exp-prefix,
+.aerp-bp-exp-suffix {
+    display:flex;
+    align-items:center;
+    padding:0 0.625rem;
+    background:var(--cor-recuo);
+    color:var(--bp-text-secondary, var(--cor-texto-2));
+    font-size:0.875rem;
+}
+.aerp-bp-exp-prefix { border-right:1px solid var(--bp-border, var(--cor-linha)); }
+.aerp-bp-exp-suffix { border-left:1px solid var(--bp-border, var(--cor-linha)); }
+.aerp-bp-exp-prefix[hidden],
+.aerp-bp-exp-suffix[hidden] { display:none; }
+.aerp-bp-exp-input-group input {
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+    flex:1;
+    min-width:0;
+}
+.aerp-bp-exp-recurring-hint {
+    margin:0;
+    font-size:0.75rem;
+    line-height:1.45;
+    color:var(--bp-text-secondary, var(--cor-texto-2));
+}
+.aerp-bp-exp-recurring-hint[hidden] { display:none; }
+.aerp-bp-exp-msg {
+    font-size:0.8125rem;
+    padding:0.5rem 0.75rem;
+    border-radius:0.5rem;
+    line-height:1.4;
+}
+.aerp-bp-exp-msg[hidden] { display:none; }
+.aerp-bp-exp-msg.is-error { background:var(--cor-erro-fundo); color:var(--cor-erro); border:1px solid var(--cor-erro); }
+.aerp-bp-exp-msg.is-ok { background:var(--cor-sucesso-fundo); color:var(--cor-sucesso); border:1px solid var(--cor-linha); }
+.aerp-bp-exp-modal-foot {
+    display:flex;
+    justify-content:flex-end;
+    gap:0.5rem;
+    padding:1rem 1.25rem;
+    border-top:1px solid var(--bp-border, var(--cor-linha));
+}
+.aerp-bp-exp-btn {
+    font-size:0.8125rem;
+    font-weight:550;
+    padding:0.5rem 1rem;
+    border-radius:0.5rem;
+    cursor:pointer;
+    border:0;
+    transition:background-color 0.15s ease;
+}
+.aerp-bp-exp-btn-primary {
+    background:var(--bp-primary, var(--cor-menu));
+    color:#fff;
+    box-shadow:inset 0 -1px 0 rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.aerp-bp-exp-btn-primary:hover { background:var(--bp-primary-hover, var(--cor-menu)); }
+.aerp-bp-exp-btn-primary:disabled { opacity:0.6; cursor:default; }
+.aerp-bp-exp-btn-secondary {
+    background:var(--cor-cartao);
+    color:var(--bp-text, var(--cor-texto));
+    box-shadow:inset 0 0 0 1px var(--bp-border, #e3e3e3), 0 1px 0 rgba(0, 0, 0, 0.05);
+}
+.aerp-bp-exp-btn-secondary:hover { background:var(--cor-recuo); }
+/* Removing is destructive and cannot be undone, so its button says so. */
+.aerp-bp-exp-btn-danger {
+    background:var(--bp-error, var(--cor-erro-solido));
+    color:#fff;
+    box-shadow:inset 0 -1px 0 rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.aerp-bp-exp-btn-danger:hover { background:var(--cor-erro-solido); }
+.aerp-bp-exp-btn-danger:disabled { opacity:0.6; cursor:default; }
+body.aerp-bp-exp-modal-open { overflow:hidden; }
+
+/* ---- Remove-expense confirmation ------------------------------------- */
+.aerp-bp-expdel-card { max-width:26rem; }
+
+.aerp-bp-expdel-body {
+    margin:0;
+    font-size:0.875rem;
+    color:var(--bp-text, var(--cor-texto));
+}
+
+.aerp-bp-expdel-note {
+    margin:0;
+    font-size:0.75rem;
+    line-height:1.5;
+    color:var(--bp-text-secondary, var(--cor-texto-2));
+}
+.aerp-bp-expdel-note[hidden] { display:none; }
+
+.aerp-bp-expdel-only {
+    margin:0;
+    font-size:0.8125rem;
+    color:var(--bp-text-secondary, var(--cor-texto-2));
+}
+
+.aerp-bp-expdel-scopes {
+    display:flex;
+    flex-direction:column;
+    gap:0.5rem;
+}
+
+.aerp-bp-expdel-scope {
+    display:flex;
+    align-items:flex-start;
+    gap:0.5rem;
+    padding:0.625rem 0.75rem;
+    border:1px solid var(--bp-border, var(--cor-linha));
+    border-radius:0.5rem;
+    cursor:pointer;
+    font-size:0.8125rem;
+    line-height:1.45;
+}
+
+.aerp-bp-expdel-scope:hover { background:var(--cor-recuo); }
+
+.aerp-bp-expdel-scope input { margin-top:0.2rem; }
+
+/* The class is set by the script; :has() is kept as well so the highlight is
+   right even before the first change event. */
+.aerp-bp-expdel-scope.is-selected,
+.aerp-bp-expdel-scope:has(input:checked) {
+    border-color:var(--bp-text, var(--cor-linha-campo));
+    box-shadow:0 0 0 1px var(--bp-text, #303030);
+}
+
+.aerp-bp-expdel-scope-detail {
+    display:block;
+    color:var(--bp-text-secondary, var(--cor-texto-2));
+    font-size:0.75rem;
+}
+
+/* ---- Toast ------------------------------------------------------------ */
+.aerp-bp-dash-toast {
+    position:fixed;
+    top:44px;
+    inset-inline-end:20px;
+    z-index:100050;
+    max-width:22rem;
+    padding:0.625rem 0.875rem;
+    border-radius:0.5rem;
+    font-size:0.8125rem;
+    font-weight:550;
+    line-height:1.4;
+    box-shadow:0 4px 14px rgba(0, 0, 0, 0.12);
+    /* The 20px inset has to be cleared as well, or a short message peeks in
+       from the edge while it is supposed to be hidden. */
+    transform:translateX(calc(100% + 24px));
+    transition:transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.aerp-bp-dash-toast.is-visible { transform:translateX(0); }
+
+/* Anchored to the inline end, so it has to slide out towards the other side
+   when the admin is right-to-left. */
+[dir="rtl"] .aerp-bp-dash-toast { transform:translateX(calc(-100% - 24px)); }
+[dir="rtl"] .aerp-bp-dash-toast.is-visible { transform:translateX(0); }
+
+.aerp-bp-dash-toast--success {
+    background:var(--cor-sucesso-fundo);
+    color:var(--cor-sucesso);
+    border:1px solid var(--cor-linha);
+}
+
+.aerp-bp-dash-toast--error {
+    background:var(--cor-erro-fundo);
+    color:var(--cor-erro);
+    border:1px solid var(--cor-erro);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aerp-bp-dash-toast { transition:none; transform:translateX(0); }
+    .aerp-bp-dash-bd-x.is-busy { animation:none; }
+}
+
+.aerp-bp-dash-card[data-metric="profit_net"].is-profit .aerp-bp-dash-card-value {
+    color:var(--bp-success);
+}
+
+.aerp-bp-dash-card[data-metric="profit_net"].is-loss .aerp-bp-dash-card-value {
+    color:var(--bp-error);
+}
+
+/* The `.bp-profit-cols-N` classes above carry an extra class of specificity
+   (0,3,0), so the responsive collapse must repeat them or it loses the tie and
+   the row stays 3-4 columns — on a phone that crushed each card until "$0.00"
+   wrapped to two lines. List every variant so 2 columns always wins on small
+   screens. */
+@media (max-width: 960px) {
+    .aerp-bp-dash-profit .aerp-bp-dash-cards-profit,
+    .aerp-bp-dash-profit .aerp-bp-dash-cards-profit.bp-profit-cols-3,
+    .aerp-bp-dash-profit .aerp-bp-dash-cards-profit.bp-profit-cols-4 {
+        grid-template-columns:repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .aerp-bp-dash-profit .aerp-bp-dash-cards-profit,
+    .aerp-bp-dash-profit .aerp-bp-dash-cards-profit.bp-profit-cols-2,
+    .aerp-bp-dash-profit .aerp-bp-dash-cards-profit.bp-profit-cols-3,
+    .aerp-bp-dash-profit .aerp-bp-dash-cards-profit.bp-profit-cols-4 {
+        grid-template-columns:repeat(2, 1fr);
+    }
+}
+
+/* ===== Panels / Rows ===== */
+.aerp-bp-dash-row {
+    display:grid;
+    gap:0.875rem;
+    margin-bottom:1.25rem;
+}
+
+.aerp-bp-dash-row-2-1 {
+    grid-template-columns:2fr 1fr;
+}
+
+.aerp-bp-dash-row-1-1 {
+    grid-template-columns:1fr 1fr;
+}
+
+
+.aerp-bp-dash-panel {
+    background:var(--bp-card);
+    border:1px solid var(--bp-border);
+    border-radius:0.75rem;
+    padding:1.25rem 1.5rem;
+    box-shadow:0 1px 3px rgba(0, 0, 0, 0.08);
+    min-width:0;
+}
+
+.aerp-bp-dash-panel h2 {
+    font-size:0.875rem;
+    font-weight:600;
+    color:var(--bp-text);
+    margin:0 0 1rem;
+    padding:0;
+}
+
+/* Charts */
+.aerp-bp-dash-chart-wrap {
+    position:relative;
+    height:280px;
+    width:100%;
+}
+
+.aerp-bp-dash-chart-short {
+    height:240px;
+}
+
+/* ===== Live Visitors ===== */
+.aerp-bp-dash-live {
+    display:flex;
+    flex-direction:column;
+}
+
+.aerp-bp-dash-live-header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:0.75rem;
+}
+
+.aerp-bp-dash-live-header h2 {
+    margin:0;
+}
+
+.aerp-bp-dash-live-count {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:2rem;
+    height:1.5rem;
+    padding:0 0.5rem;
+    background:var(--bp-success);
+    color:#fff;
+    border-radius:1rem;
+    font-size:0.75rem;
+    font-weight:600;
+}
+
+.aerp-bp-dash-live-list {
+    flex:1;
+    overflow-y:auto;
+    max-height:260px;
+}
+
+.aerp-bp-dash-live-item {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:0.5rem;
+    padding:0.625rem 0;
+    border-bottom:1px solid var(--bp-border);
+    font-size:0.8125rem;
+    cursor:default;
+    position:relative;
+}
+
+.aerp-bp-dash-live-item:last-child {
+    border-bottom:none;
+}
+
+/* Device icon column. Fixed width so rows with no device recorded (entries
+   written before the feature shipped, up to one transient cycle) keep the
+   same alignment as the rest. */
+.aerp-bp-dash-live-device {
+    flex-shrink:0;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:16px;
+    height:16px;
+    color:var(--bp-text-muted, var(--cor-texto-2));
+}
+
+.aerp-bp-dash-live-device svg {
+    width:14px;
+    height:14px;
+    display:block;
+}
+
+.aerp-bp-dash-live-info {
+    display:flex;
+    flex-direction:column;
+    gap:0.125rem;
+    overflow:hidden;
+    flex:1;
+    min-width:0;
+}
+
+.aerp-bp-dash-live-name {
+    font-weight:600;
+    color:var(--bp-text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.aerp-bp-dash-live-ip {
+    font-size:0.6875rem;
+    color:var(--bp-text-muted);
+    font-family:monospace;
+    margin-left:0.375rem;
+    font-weight:400;
+}
+
+/* The page name and the source line carry dir="auto", so each is cut at the
+   end of its own text. match-parent keeps them on the screen's side: an
+   English name on a right-to-left screen still sits on the right. Chrome only
+   knows the -webkit- spelling, so both are written. */
+.aerp-bp-dash-live-page {
+    color:var(--bp-text-secondary);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-size:0.75rem;
+    text-align:-webkit-match-parent; /* Chrome, Safari */
+    text-align:match-parent;
+}
+
+/* Where the visitor came from, under the page: the channel as a small pill
+   (same look as the Traffic Sources list), then the source, campaign and
+   search term, cut with an ellipsis when long. The full details are in the
+   hover card. */
+.aerp-bp-dash-live-src {
+    display:flex;
+    align-items:center;
+    gap:0.375rem;
+    min-width:0;
+    margin-top:0.125rem;
+    font-size:0.6875rem;
+    color:var(--bp-text-muted);
+}
+
+.aerp-bp-dash-live-src-ch {
+    flex:none;
+    font-weight:550;
+    line-height:1.125rem;
+    color:var(--bp-text-secondary);
+    background:var(--bp-bg, var(--cor-recuo));
+    border:1px solid var(--bp-border, var(--cor-linha));
+    border-radius:999px;
+    padding:0 0.4375rem;
+    white-space:nowrap;
+}
+
+.aerp-bp-dash-live-src-name {
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    text-align:-webkit-match-parent; /* Chrome, Safari */
+    text-align:match-parent;
+}
+
+.aerp-bp-dash-live-badge {
+    display:inline-block;
+    padding:0.1875rem 0.5rem;
+    border-radius:1rem;
+    font-size:0.6875rem;
+    font-weight:550;
+    white-space:nowrap;
+    flex-shrink:0;
+}
+
+.aerp-bp-dash-live-badge.browsing {
+    background:var(--cor-recuo);
+    color:var(--bp-text-muted);
+}
+
+.aerp-bp-dash-live-badge.added-to-cart {
+    background:var(--cor-aviso-fundo);
+    color:var(--cor-aviso);
+}
+
+.aerp-bp-dash-live-badge.order-received {
+    background:var(--cor-sucesso-fundo);
+    color:var(--cor-sucesso);
+}
+
+/* Live visitor tooltip */
+.aerp-bp-dash-tooltip {
+    position:absolute;
+    z-index:99999;
+    background:var(--bp-primary);
+    color:#fff;
+    padding:0.5rem 0.75rem;
+    border-radius:0.5rem;
+    font-size:0.75rem;
+    line-height:1.6;
+    box-shadow:0 4px 12px rgba(0, 0, 0, 0.15);
+    max-width:300px;
+    word-break:break-all;
+    pointer-events:none;
+}
+
+/* ===== Tables ===== */
+.aerp-bp-dash-table-wrap {
+    min-height:100px;
+}
+
+.aerp-bp-dash-table {
+    width:100%;
+    border-collapse:collapse;
+}
+
+.aerp-bp-dash-table th {
+    font-size:0.75rem;
+    font-weight:600;
+    color:var(--bp-text-muted);
+    text-align:left;
+    padding:0.5rem 0.75rem;
+    border-bottom:1px solid var(--bp-border);
+    text-transform:uppercase;
+    letter-spacing:0.02em;
+}
+
+.aerp-bp-dash-table th:last-child {
+    text-align:right;
+}
+
+.aerp-bp-dash-table td {
+    font-size:0.8125rem;
+    color:var(--bp-text);
+    padding:0.625rem 0.75rem;
+    border-bottom:1px solid var(--bp-border);
+}
+
+.aerp-bp-dash-table td:last-child {
+    text-align:right;
+    font-weight:550;
+}
+
+.aerp-bp-dash-table tr:last-child td {
+    border-bottom:none;
+}
+
+.aerp-bp-dash-table tr.aerp-bp-dash-row-link {
+    cursor:pointer;
+    transition:background-color 0.12s ease;
+}
+
+.aerp-bp-dash-table tr.aerp-bp-dash-row-link:hover td,
+.aerp-bp-dash-table tr.aerp-bp-dash-row-link:focus-visible td {
+    background-color:var(--cor-recuo);
+}
+
+.aerp-bp-dash-table tr.aerp-bp-dash-row-link:focus {
+    outline:none;
+}
+
+.aerp-bp-dash-table tr.aerp-bp-dash-row-link:focus-visible {
+    outline:2px solid var(--bp-input-focus);
+    outline-offset:-2px;
+}
+
+.aerp-bp-dash-table .rank {
+    color:var(--bp-text-muted);
+    font-weight:550;
+    width:2rem;
+}
+
+/* Order status badges. The text is WooCommerce's own status name; only a
+   status it does not list falls back to the short name, capitalized. A badge
+   never breaks (translated names such as "На удержании" are long); a table
+   that cannot fit then turns into cards. */
+.aerp-bp-dash-status {
+    display:inline-block;
+    padding:0.125rem 0.5rem;
+    border-radius:1rem;
+    font-size:0.6875rem;
+    font-weight:550;
+    white-space:nowrap;
+}
+
+.aerp-bp-dash-status--slug {
+    text-transform:capitalize;
+}
+
+/* Recent Orders: the order's date under its number. */
+.aerp-bp-dash-order-date {
+    display:block;
+    margin-top:0.125rem;
+    font-size:0.75rem;
+    font-weight:400;
+    color:var(--bp-text-secondary);
+}
+
+.aerp-bp-dash-total-base {
+    margin-top:0.125rem;
+    font-size:0.6875rem;
+    color:var(--cor-texto-2);
+    white-space:nowrap;
+}
+
+/* Recent Orders: units on the order, under its total (same weight as the
+   date under the number). */
+.aerp-bp-dash-order-items {
+    display:block;
+    margin-top:0.125rem;
+    font-size:0.75rem;
+    font-weight:400;
+    color:var(--bp-text-secondary);
+    white-space:nowrap;
+}
+
+/* The same count beside the customer: only the two-line rows below show it. */
+.aerp-bp-dash-order-who-items {
+    display:none;
+}
+
+.aerp-bp-dash-status.completed,
+.aerp-bp-dash-status.processing {
+    background:var(--cor-sucesso-fundo);
+    color:var(--cor-sucesso);
+}
+
+.aerp-bp-dash-status.on-hold,
+.aerp-bp-dash-status.pending {
+    background:var(--cor-aviso-fundo);
+    color:var(--cor-aviso);
+}
+
+.aerp-bp-dash-status.cancelled,
+.aerp-bp-dash-status.failed {
+    background:var(--cor-erro-fundo);
+    color:var(--cor-erro);
+}
+
+.aerp-bp-dash-status.refunded {
+    background:var(--cor-recuo);
+    color:var(--bp-text-secondary);
+}
+
+/* ===== Globe - Order Locations ===== */
+.aerp-bp-dash-globe-header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:0.75rem;
+}
+
+.aerp-bp-dash-globe-header h2 {
+    margin:0;
+}
+
+.aerp-bp-dash-globe-theme-btn {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:2rem;
+    height:2rem;
+    border:1px solid var(--bp-border);
+    border-radius:0.375rem;
+    background:transparent;
+    color:var(--bp-text-muted);
+    cursor:pointer;
+    transition:all 0.15s ease;
+}
+
+.aerp-bp-dash-globe-theme-btn:hover {
+    background:var(--cor-recuo);
+    color:var(--bp-text);
+}
+
+.aerp-bp-dash-globe-wrap {
+    position:relative;
+    height:320px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:0.5rem;
+    overflow:hidden;
+    transition:background 0.3s ease;
+}
+
+.aerp-bp-dash-globe-wrap canvas {
+    display:block;
+}
+
+/* Dark theme */
+.aerp-bp-globe-dark {
+    background:var(--cor-menu);
+    border-color:var(--cor-linha-campo);
+}
+
+.aerp-bp-globe-dark .aerp-bp-dash-globe-header h2 {
+    color:#e0e0e0;
+}
+
+.aerp-bp-globe-dark .aerp-bp-dash-globe-theme-btn {
+    border-color:var(--cor-linha-campo);
+    color:var(--cor-texto-2);
+}
+
+.aerp-bp-globe-dark .aerp-bp-dash-globe-theme-btn:hover {
+    background:var(--cor-menu);
+    color:#fff;
+}
+
+.aerp-bp-globe-dark .aerp-bp-dash-globe-wrap {
+    background:var(--cor-menu);
+}
+
+/* Light theme */
+.aerp-bp-globe-light .aerp-bp-dash-globe-wrap {
+    background:var(--cor-recuo);
+}
+
+/* Locations panel */
+.aerp-bp-dash-locations-panel {
+    display:flex;
+    flex-direction:column;
+}
+
+.aerp-bp-dash-locations-h2 {
+    margin-top:1.25rem!important;
+}
+
+/* Order source badges */
+.aerp-bp-dash-source {
+    display:inline-block;
+    padding:0.125rem 0.5rem;
+    border-radius:0.25rem;
+    font-size:0.6875rem;
+    font-weight:600;
+    color:#fff;
+    white-space:nowrap;
+}
+
+/* Empty state */
+.aerp-bp-dash-empty {
+    text-align:center;
+    color:var(--bp-text-muted);
+    font-size:0.8125rem;
+    padding:2rem 0;
+    margin:0;
+}
+
+/* Loading skeleton */
+.aerp-bp-dash-card-value.loading,
+.aerp-bp-dash-loading {
+    background:var(--cor-recuo);
+    background-size:200% 100%;
+    animation:aerp-bp-shimmer 1.5s infinite;
+    border-radius:0.25rem;
+    color:transparent!important;
+    user-select:none;
+}
+
+@keyframes aerp-bp-shimmer {
+    0%   { background-position:200% 0; }
+    100% { background-position:-200% 0; }
+}
+
+/* ===== Device breakdown widget ===== */
+.aerp-bp-device-list {
+    display:flex;
+    flex-direction:column;
+    gap:0.625rem;
+    padding:0.5rem 0;
+}
+
+.aerp-bp-device-row {
+    display:grid;
+    grid-template-columns:80px 1fr 40px 56px;
+    align-items:center;
+    gap:0.5rem;
+}
+
+.aerp-bp-device-label {
+    font-size:0.8125rem;
+    font-weight:500;
+    color:var(--bp-text);
+}
+
+.aerp-bp-device-bar-wrap {
+    background:var(--bp-border);
+    border-radius:999px;
+    height:6px;
+    overflow:hidden;
+}
+
+.aerp-bp-device-bar {
+    background:var(--bp-text);
+    height:100%;
+    border-radius:999px;
+    transition:width 0.4s ease;
+    min-width:2px;
+}
+
+.aerp-bp-device-pct {
+    font-size:0.8125rem;
+    font-weight:600;
+    color:var(--bp-text);
+    text-align:right;
+}
+
+.aerp-bp-device-count {
+    font-size:0.75rem;
+    text-align:right;
+}
+
+/* ===== Traffic Sources (third tab in the Visitors-by-Device panel) ===== */
+.aerp-bp-source-referrers {
+    margin-top:1rem;
+    padding-top:1rem;
+    border-top:1px solid var(--bp-border, var(--cor-linha));
+}
+
+.aerp-bp-sources-subhead {
+    margin:0 0 0.5rem;
+    font-size:0.75rem;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    color:var(--bp-text-muted, var(--cor-texto-2));
+}
+
+.aerp-bp-referrer-list {
+    margin:0;
+    padding:0;
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+}
+
+.aerp-bp-referrer-row {
+    display:grid;
+    grid-template-columns:1fr auto auto;
+    align-items:center;
+    gap:0.75rem;
+    padding:0.5rem 0;
+    border-bottom:1px solid var(--bp-border, var(--cor-linha));
+}
+
+.aerp-bp-referrer-row:last-child {
+    border-bottom:none;
+}
+
+.aerp-bp-referrer-host {
+    font-size:0.8125rem;
+    font-weight:500;
+    color:var(--bp-text);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.aerp-bp-referrer-channel {
+    font-size:0.6875rem;
+    font-weight:550;
+    color:var(--bp-text-secondary, var(--cor-texto-2));
+    background:var(--bp-bg, var(--cor-recuo));
+    border:1px solid var(--bp-border, var(--cor-linha));
+    border-radius:999px;
+    padding:0.0625rem 0.5rem;
+    white-space:nowrap;
+}
+
+.aerp-bp-referrer-hits {
+    font-size:0.8125rem;
+    font-weight:600;
+    text-align:right;
+    min-width:2.5rem;
+}
+
+/* ===== Returns & Refunds widget ===== */
+.aerp-bp-dash-returns {
+    display:flex;
+    flex-direction:column;
+    gap:0.75rem;
+    padding:0.5rem 0;
+}
+
+.aerp-bp-dash-returns-kpi {
+    display:flex;
+    align-items:baseline;
+    gap:0.5rem;
+}
+
+.aerp-bp-dash-returns-rate {
+    font-size:1.5rem;
+    font-weight:700;
+    line-height:1;
+}
+
+.aerp-bp-dash-returns-label {
+    font-size:0.8125rem;
+    color:var(--bp-text-secondary);
+}
+
+.aerp-bp-dash-badge-ok      { color:var(--bp-success, var(--cor-texto-2)); }
+.aerp-bp-dash-badge-warning  { color:var(--cor-aviso); }
+.aerp-bp-dash-badge-danger   { color:var(--bp-error, var(--cor-erro)); }
+
+/* ===== Customer LTV widget (replaces Returns & Refunds panel) ===== */
+.aerp-bp-dash-ltv {
+    display:flex;
+    flex-direction:column;
+    gap:0.75rem;
+    padding:0.5rem 0;
+}
+
+.aerp-bp-dash-ltv-headline {
+    display:flex;
+    align-items:baseline;
+    gap:0.5rem;
+}
+
+.aerp-bp-dash-ltv-value {
+    font-size:1.5rem;
+    font-weight:700;
+    line-height:1;
+    color:var(--cor-texto);
+}
+
+.aerp-bp-dash-ltv-label {
+    font-size:0.8125rem;
+    color:var(--bp-text-secondary, var(--cor-texto-2));
+}
+
+/* ===== Globe location view tabs ===== */
+.aerp-bp-dash-globe-title-group {
+    display:flex;
+    align-items:center;
+    gap:0.75rem;
+    flex-wrap:wrap;
+}
+
+.aerp-bp-loc-tabs {
+    display:inline-flex;
+    background:var(--bp-bg, var(--cor-recuo));
+    border:1px solid var(--bp-border);
+    border-radius:0.375rem;
+    padding:2px;
+    gap:2px;
+}
+
+.aerp-bp-loc-tab {
+    font-size:0.75rem;
+    font-weight:550;
+    padding:0.25rem 0.625rem;
+    border:none;
+    border-radius:0.25rem;
+    background:transparent;
+    color:var(--bp-text-secondary);
+    cursor:pointer;
+    transition:background 0.15s, color 0.15s;
+    line-height:1.4;
+}
+
+.aerp-bp-loc-tab:hover {
+    background:var(--bp-card, var(--cor-cartao));
+    color:var(--bp-text);
+}
+
+.aerp-bp-loc-tab--active {
+    background:var(--bp-card, var(--cor-cartao));
+    color:var(--bp-text);
+    box-shadow:0 1px 2px rgba(0,0,0,0.08);
+}
+
+/* ===== Panel head row (h2 + inline tabs/actions) ===== */
+.aerp-bp-dash-panel-head {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:0.75rem;
+    margin:0 0 1rem;
+    flex-wrap:wrap;
+}
+
+.aerp-bp-dash-panel-head h2 {
+    margin:0;
+}
+
+/* Order Rates head: units sold, quiet, beside the title. */
+.aerp-bp-dash-rates-items {
+    font-size:0.75rem;
+    font-weight:500;
+    color:var(--bp-text-muted);
+    white-space:nowrap;
+}
+
+/* ===== Subscriptions widget ===== */
+.aerp-bp-subs-total {
+    display:flex;
+    align-items:baseline;
+    gap:0.4rem;
+    padding:0.25rem 0 0.875rem;
+    border-bottom:1px solid var(--bp-border);
+    margin-bottom:0.875rem;
+}
+
+.aerp-bp-subs-total-num {
+    font-size:1.75rem;
+    font-weight:700;
+    color:var(--bp-text);
+    line-height:1;
+}
+
+.aerp-bp-subs-total-label {
+    font-size:0.8125rem;
+    color:var(--bp-text-secondary);
+}
+
+.aerp-bp-subs-cards {
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:0.5rem;
+}
+
+.aerp-bp-subs-card {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:0.125rem;
+    background:var(--bp-bg, var(--cor-recuo));
+    border:1px solid var(--bp-border);
+    border-radius:0.5rem;
+    padding:0.625rem 0.75rem;
+}
+
+.aerp-bp-subs-card-icon {
+    font-size:0.75rem;
+    color:var(--bp-text-muted, var(--cor-texto-2));
+    line-height:1;
+    margin-bottom:0.125rem;
+}
+
+.aerp-bp-subs-card-count {
+    font-size:1.25rem;
+    font-weight:700;
+    color:var(--bp-text);
+    line-height:1;
+}
+
+.aerp-bp-subs-card-label {
+    font-size:0.75rem;
+    color:var(--bp-text-secondary);
+    line-height:1.3;
+}
+
+.aerp-bp-subs-card-pct {
+    font-size:0.75rem;
+    color:var(--bp-text-muted, var(--cor-texto-2));
+    margin-top:0.125rem;
+}
+
+/* Status accent — left border only */
+.aerp-bp-subs-card--active         { border-left:3px solid var(--cor-acao); }
+.aerp-bp-subs-card--hold           { border-left:3px solid var(--cor-aviso); }
+.aerp-bp-subs-card--cancelled      { border-left:3px solid var(--cor-erro); }
+.aerp-bp-subs-card--expired        { border-left:3px solid var(--cor-linha-campo); }
+.aerp-bp-subs-card--pending        { border-left:3px solid var(--cor-linha-campo); }
+.aerp-bp-subs-card--pending-cancel { border-left:3px solid var(--cor-erro); }
+
+@media (max-width: 600px) {
+    .aerp-bp-subs-cards {
+        grid-template-columns:repeat(2, 1fr);
+    }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1200px) {
+    .aerp-bp-dash-cards {
+        grid-template-columns:repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 960px) {
+    .aerp-bp-dash-row-2-1,
+    .aerp-bp-dash-row-1-1 {
+        grid-template-columns:1fr;
+    }
+
+    .aerp-bp-dash-cards {
+        grid-template-columns:repeat(2, 1fr);
+    }
+
+    /* Without the fit helper (a caching plugin dropped it) the header
+       wraps: title, buttons, then the date buttons on their own row. */
+    .aerp-bp-dash-header:not([data-bp-fit-level]) {
+        flex-wrap:wrap;
+    }
+
+    .aerp-bp-dash-header:not([data-bp-fit-level]) .aerp-bp-dash-range-wrap {
+        flex:1 1 100%;
+    }
+
+    .aerp-bp-dash-header:not([data-bp-fit-level]) .aerp-bp-dash-presets {
+        flex-wrap:wrap;
+    }
+}
+
+/* WordPress' mobile #wpcontent padding is 10px-left / 0-right (it kicks in
+   at 782px, where the admin menu collapses), which shoves the whole dashboard
+   off-centre on BOTH tablet and phone. Zero it and let the wrapper's own
+   symmetric padding be the gutter. */
+@media (max-width: 782px) {
+    
+}
+
+@media (max-width: 600px) {
+    .aerp-bp-dashboard {
+        padding:1rem;
+    }
+
+    /* Keep KPI cards two-up on phones — a single column wastes half the
+       screen and turns ~10 metrics into an endless scroll. min-width:0 lets
+       each card shrink to its grid track instead of overflowing on long
+       values/sub-labels. */
+    .aerp-bp-dash-cards {
+        grid-template-columns:repeat(2, 1fr);
+        gap:0.625rem;
+    }
+
+    .aerp-bp-dash-cards .aerp-bp-dash-card {
+        min-width:0;
+        overflow:hidden;
+        padding:0.875rem 1rem;
+    }
+
+    /* Long currency totals (e.g. "$436,392.61") overflow a half-width card at
+       the desktop value size, so step it down a touch on phones. */
+    .aerp-bp-dash-card-value {
+        font-size:1.25rem;
+    }
+
+    .aerp-bp-dash-card-value,
+    .aerp-bp-dash-card-sub,
+    .aerp-bp-dash-card-label {
+        overflow-wrap:anywhere;
+        white-space:normal;
+    }
+
+    /* Hide Source column in Recent Orders on mobile */
+    #recent-orders-table .aerp-bp-dash-table th:nth-child(3),
+    #recent-orders-table .aerp-bp-dash-table td:nth-child(3) {
+        display:none;
+    }
+
+    .aerp-bp-dash-table-wrap {
+        overflow-x:auto;
+        -webkit-overflow-scrolling:touch;
+        scrollbar-width:thin;
+    }
+    .aerp-bp-dash-table-wrap::-webkit-scrollbar { height:6px; }
+    .aerp-bp-dash-table-wrap::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.2); border-radius:3px; }
+    /* Only short values stay on one line; names wrap at spaces (CLAUDE.md
+       table rule). Making every cell nowrap pushed the right-hand totals out
+       of the box; a table that still cannot fit turns into cards (field test
+       B6, aerp-bp-fit-table.js). */
+    .aerp-bp-dash-table td.rank,
+    .aerp-bp-dash-table td:last-child,
+    .aerp-bp-dash-table .aerp-bp-dash-status,
+    .aerp-bp-dash-table .aerp-bp-dash-source { white-space:nowrap; }
+
+    .aerp-bp-dash-globe-wrap {
+        min-height:300px;
+    }
+}
+
+/* ===== Globe Theme Toggle (Hidden) ===== */
+#globe-theme-toggle {
+    display:none;
+}
+
+/* ===== Globe Container ===== */
+.aerp-bp-dash-globe-wrap {
+    min-height:450px;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.aerp-bp-dash-globe-wrap canvas {
+    display:block;
+}
+
+/* Static globe fallback for slow WebGL devices */
+.aerp-bp-globe-static-wrap {
+    position:relative;
+    border-radius:50%;
+    overflow:hidden;
+    display:inline-block;
+}
+
+.aerp-bp-globe-static {
+    display:block;
+    animation:aerp-bp-globe-spin 90s linear infinite;
+}
+
+/* Fixed lighting overlay — stays still while image rotates, creating 3D illusion */
+.aerp-bp-globe-static-wrap::after {
+    content:'';
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    background:transparent;
+    pointer-events:none;
+}
+
+@keyframes aerp-bp-globe-spin {
+    from { transform:rotate(0deg); }
+    to { transform:rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aerp-bp-globe-static {
+        animation:none;
+    }
+}
+
+.globe-code-tag {
+    position:absolute;
+    left:6px;
+    top:-10px;
+    font-size:0.625rem;
+    font-weight:600;
+    color:var(--bp-text);
+    letter-spacing:0.3px;
+    pointer-events:none;
+    white-space:nowrap;
+    background:var(--bp-card);
+    border:1px solid var(--bp-border);
+    border-radius:0.375rem;
+    padding:1px 5px;
+    /* Fade in/out + shadow */
+    opacity:0;
+    transform:translateY(3px) scale(0.92);
+    box-shadow:0 2px 8px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
+    transition:opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.35s ease;
+}
+
+.globe-code-tag--visible {
+    opacity:1;
+    transform:translateY(0) scale(1);
+    box-shadow:0 4px 12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+
+/* ===== Country List (rich panel) ===== */
+.aerp-bp-country-list {
+    display:flex;
+    flex-direction:column;
+    gap:0.625rem;
+}
+
+.aerp-bp-country-row {
+    display:flex;
+    align-items:flex-start;
+    gap:0.625rem;
+}
+
+.country-flag {
+    font-size:1.25rem;
+    line-height:1;
+    flex-shrink:0;
+    margin-top:1px;
+}
+
+.country-info {
+    flex:1;
+    min-width:0;
+}
+
+.country-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:0.5rem;
+}
+
+.country-name {
+    font-size:0.8125rem;
+    font-weight:600;
+    color:var(--bp-text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.country-total {
+    font-size:0.8125rem;
+    font-weight:600;
+    color:var(--bp-text);
+    white-space:nowrap;
+    flex-shrink:0;
+}
+
+.country-bar-wrap {
+    height:4px;
+    background:var(--bp-bg);
+    border-radius:2px;
+    margin:0.25rem 0;
+    overflow:hidden;
+}
+
+.country-bar {
+    height:100%;
+    background:var(--bp-text);
+    border-radius:2px;
+    min-width:2px;
+    transition:width 0.4s ease;
+}
+
+.country-meta {
+    font-size:0.6875rem;
+    color:var(--bp-text-muted);
+}
+
+/* =============================================================================
+   Embedded WordPress Dashboard Widgets
+   ============================================================================= */
+.aerp-bp-dash-wp-widgets-section {
+    margin-top:1rem;
+}
+
+.aerp-bp-dash-section-title {
+    font-size:1.125rem;
+    font-weight:600;
+    color:var(--bp-text);
+    margin:0 0 1rem;
+    padding:0;
+}
+
+.aerp-bp-dash-wp-widgets-grid {
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:1rem;
+    align-items:start;
+}
+
+@media (max-width: 1100px) {
+    .aerp-bp-dash-wp-widgets-grid {
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .aerp-bp-dash-wp-widgets-grid {
+        grid-template-columns:1fr;
+    }
+}
+
+.aerp-bp-dash-wp-widget {
+    min-width:0;
+}
+
+.aerp-bp-dash-wp-widget > h2 {
+    font-size:0.9375rem;
+    font-weight:600;
+    color:var(--bp-text);
+    margin:0 0 0.875rem;
+}
+
+.aerp-bp-dash-wp-widget-body {
+    font-size:0.8125rem;
+    color:var(--bp-text);
+    line-height:1.5;
+    overflow-x:auto;
+}
+
+/* Neutralise WP admin styles that clash with the BrikPanel card look */
+.aerp-bp-dash-wp-widget-body .hndle,
+.aerp-bp-dash-wp-widget-body .handlediv,
+.aerp-bp-dash-wp-widget-body .postbox-header,
+.aerp-bp-dash-wp-widget-body .inside > .main > ul,
+.aerp-bp-dash-wp-widget-body .rss-widget cite {
+    /* keep cite visible, but normalise */
+}
+
+.aerp-bp-dash-wp-widget-body .inside {
+    margin:0;
+    padding:0;
+    background:transparent;
+    box-shadow:none;
+}
+
+.aerp-bp-dash-wp-widget-body ul,
+.aerp-bp-dash-wp-widget-body ol {
+    margin:0;
+    padding:0;
+    list-style:none;
+}
+
+.aerp-bp-dash-wp-widget-body ul li,
+.aerp-bp-dash-wp-widget-body ol li {
+    padding:0.375rem 0;
+    border-bottom:1px solid var(--cor-linha);
+    font-size:0.8125rem;
+    color:var(--bp-text-secondary);
+}
+
+.aerp-bp-dash-wp-widget-body ul li:last-child,
+.aerp-bp-dash-wp-widget-body ol li:last-child {
+    border-bottom:none;
+}
+
+.aerp-bp-dash-wp-widget-body a {
+    color:var(--bp-text);
+    text-decoration:none;
+    font-weight:550;
+}
+
+.aerp-bp-dash-wp-widget-body a:hover {
+    text-decoration:underline;
+}
+
+.aerp-bp-dash-wp-widget-body p {
+    margin:0 0 0.5rem;
+    color:var(--bp-text-secondary);
+}
+
+.aerp-bp-dash-wp-widget-body table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:0.8125rem;
+}
+
+.aerp-bp-dash-wp-widget-body table td,
+.aerp-bp-dash-wp-widget-body table th {
+    padding:0.375rem 0.5rem;
+    border-bottom:1px solid var(--cor-linha);
+    text-align:left;
+}
+
+.aerp-bp-dash-wp-widget-body h3,
+.aerp-bp-dash-wp-widget-body h4 {
+    font-size:0.8125rem;
+    font-weight:600;
+    color:var(--bp-text);
+    margin:0.75rem 0 0.375rem;
+}
+
+.aerp-bp-dash-wp-widget-body input[type="text"],
+.aerp-bp-dash-wp-widget-body input[type="url"],
+.aerp-bp-dash-wp-widget-body input[type="email"],
+.aerp-bp-dash-wp-widget-body textarea {
+    width:100%;
+    padding:0.5rem 0.625rem;
+    border:1px solid var(--bp-input-border);
+    border-radius:0.5rem;
+    font-size:0.8125rem;
+    color:var(--bp-text);
+    background:var(--cor-cartao);
+    box-sizing:border-box;
+    margin-bottom:0.5rem;
+    font-family:inherit;
+}
+
+.aerp-bp-dash-wp-widget-body input[type="text"]:focus,
+.aerp-bp-dash-wp-widget-body input[type="url"]:focus,
+.aerp-bp-dash-wp-widget-body input[type="email"]:focus,
+.aerp-bp-dash-wp-widget-body textarea:focus {
+    outline:none;
+    border-color:var(--bp-input-focus);
+    box-shadow:0 0 0 1px var(--bp-input-focus);
+}
+
+.aerp-bp-dash-wp-widget-body .button,
+.aerp-bp-dash-wp-widget-body button.button-primary,
+.aerp-bp-dash-wp-widget-body input[type="submit"] {
+    background:var(--bp-primary);
+    color:#fff;
+    border:none;
+    padding:0.5rem 1rem;
+    border-radius:0.5rem;
+    font-size:0.8125rem;
+    font-weight:550;
+    cursor:pointer;
+    box-shadow:inset 0 -1px 0 rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    text-decoration:none;
+    display:inline-block;
+    line-height:1.4;
+    height:auto;
+    text-shadow:none;
+}
+
+.aerp-bp-dash-wp-widget-body .button:hover,
+.aerp-bp-dash-wp-widget-body button.button-primary:hover,
+.aerp-bp-dash-wp-widget-body input[type="submit"]:hover {
+    background:var(--bp-primary-hover);
+    color:#fff;
+}
+
+/* At-a-Glance specific */
+.aerp-bp-dash-wp-widget-body #dashboard_right_now .main ul {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0.375rem;
+}
+
+.aerp-bp-dash-wp-widget-body #dashboard_right_now .main ul li {
+    padding:0.375rem 0;
+    border:none;
+}
+
+/* Activity widget */
+.aerp-bp-dash-wp-widget-body #activity-widget h3 {
+    border-bottom:1px solid var(--cor-linha);
+    padding-bottom:0.375rem;
+}
+
+
+/* =============================================================================
+   Marketplace Analytics (BrikMarket integration)
+   ============================================================================= */
+
+.aerp-bp-dash-marketplace {
+    margin-bottom:1.25rem;
+}
+
+/* Render the marketplace qualifier as a muted sub-line beneath the title
+   instead of inline. Inline, it widened the <h1> by ~130px, which — at common
+   laptop widths (~1478-1610px) — was enough to tip the toolbar onto a second
+   row only when BrikMarket was active, so enabling the marketplace appeared to
+   "shift" the filters. As a block sub-line the heading keeps the title's narrow
+   footprint, so the toolbar wraps identically whether or not BrikMarket is on. */
+.aerp-bp-dash-header-suffix {
+    display:block;
+    font-size:0.8125rem;
+    font-weight:500;
+    line-height:1.3;
+    color:var(--bp-text-muted);
+    margin-top:0.125rem;
+    letter-spacing:0.005em;
+}
+
+.aerp-bp-dash-mp-cards {
+    grid-template-columns:repeat(4, 1fr);
+}
+
+.aerp-bp-dash-card-delta-static {
+    color:var(--bp-text-muted);
+    font-weight:500;
+}
+
+/* Per-marketplace list */
+.aerp-bp-dash-mp-list {
+    display:flex;
+    flex-direction:column;
+    gap:0.875rem;
+}
+
+.aerp-bp-dash-mp-item {
+    border:1px solid var(--bp-border);
+    border-radius:0.625rem;
+    padding:0.75rem 0.875rem;
+    background:var(--cor-recuo);
+    display:flex;
+    flex-direction:column;
+    gap:0.5rem;
+    transition:background 0.15s ease, border-color 0.15s ease;
+}
+
+.aerp-bp-dash-mp-item:hover {
+    background:var(--cor-cartao);
+    border-color:var(--cor-linha);
+}
+
+.aerp-bp-dash-mp-item-head {
+    display:flex;
+    align-items:center;
+    gap:0.625rem;
+}
+
+.aerp-bp-dash-mp-badge {
+    flex-shrink:0;
+    width:26px;
+    height:26px;
+    border-radius:0.5rem;
+    color:#ffffff;
+    font-size:0.75rem;
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:inset 0 -1px 0 rgba(0,0,0,0.18);
+}
+
+.aerp-bp-dash-mp-name {
+    flex:1;
+    font-size:0.875rem;
+    font-weight:600;
+    color:var(--bp-text);
+}
+
+.aerp-bp-dash-mp-share {
+    font-size:0.75rem;
+    font-weight:600;
+    color:var(--bp-text-secondary);
+    background:var(--cor-cartao);
+    border:1px solid var(--bp-border);
+    padding:0.125rem 0.4375rem;
+    border-radius:999px;
+}
+
+.aerp-bp-dash-mp-bar {
+    width:100%;
+    height:6px;
+    background:var(--cor-recuo);
+    border-radius:999px;
+    overflow:hidden;
+}
+
+.aerp-bp-dash-mp-bar > span {
+    display:block;
+    height:100%;
+    border-radius:999px;
+    transition:width 0.3s cubic-bezier(.4,0,.2,1);
+}
+
+.aerp-bp-dash-mp-stats {
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:0.5rem;
+}
+
+.aerp-bp-dash-mp-stats > div {
+    display:flex;
+    flex-direction:column;
+    gap:0.125rem;
+}
+
+.aerp-bp-dash-mp-stats span {
+    font-size:0.6875rem;
+    font-weight:500;
+    color:var(--bp-text-muted);
+    text-transform:uppercase;
+    letter-spacing:0.02em;
+}
+
+.aerp-bp-dash-mp-stats strong {
+    font-size:0.8125rem;
+    font-weight:600;
+    color:var(--bp-text);
+}
+
+.aerp-bp-dash-mp-stats strong .woocommerce-Price-amount {
+    font-size:inherit;
+    font-weight:inherit;
+}
+
+.aerp-bp-dash-mp-delta.positive {
+    color:var(--bp-success);
+}
+
+.aerp-bp-dash-mp-delta.negative {
+    color:var(--bp-error);
+}
+
+.aerp-bp-dash-mp-delta.neutral {
+    color:var(--bp-text-muted);
+}
+
+.aerp-bp-dash-mp-cats {
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.3125rem;
+    margin-top:0.125rem;
+}
+
+.aerp-bp-dash-mp-cat {
+    font-size:0.6875rem;
+    font-weight:500;
+    color:var(--bp-text-secondary);
+    background:var(--cor-cartao);
+    border:1px solid var(--bp-border);
+    padding:0.125rem 0.5rem;
+    border-radius:999px;
+}
+
+@media (max-width: 1100px) {
+    .aerp-bp-dash-mp-cards { grid-template-columns:repeat(2, 1fr); }
+    .aerp-bp-dash-mp-stats { grid-template-columns:repeat(2, 1fr); }
+}
+
+@media (max-width: 782px) {
+    .aerp-bp-dash-mp-cards { grid-template-columns:1fr; }
+    .aerp-bp-dash-mp-stats { grid-template-columns:1fr 1fr; }
+}
+
+/* =========================================================================
+   COPY EVERYTHING BUTTON (store summary)
+   ========================================================================= */
+.aerp-bp-dash-copy-wrap {
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    gap:0.375rem;
+}
+
+.aerp-bp-dash-copy-summary {
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    gap:0.4375rem;
+    padding:0.5rem 0.875rem;
+    font-size:0.8125rem;
+    font-weight:550;
+    line-height:1;
+    color:#fff;
+    background:var(--bp-primary, var(--cor-menu));
+    border:0;
+    border-radius:0.5rem;
+    box-shadow:inset 0 -1px 0 rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+    cursor:pointer;
+    transition:background 0.15s ease, transform 0.05s ease;
+    overflow:hidden;
+    white-space:nowrap;
+    -webkit-appearance:none;
+    appearance:none;
+}
+
+/* Help icon — sits next to the Copy everything button. Its bubble is placed
+   by front-end/shared/aerp-bp-tip.js (field report 2026-09-26: on a phone
+   the header levels moved the icon to the left edge and the bubble, pinned to
+   the icon's right edge, opened off the screen). */
+.aerp-bp-dash-copy-help {
+    --bp-tip-w:304px;
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:18px;
+    height:18px;
+    color:var(--bp-text-muted, var(--cor-texto-2));
+    border-radius:50%;
+    cursor:help;
+    transition:color 0.15s ease, background 0.15s ease;
+    outline:none;
+}
+
+.aerp-bp-dash-copy-help:hover,
+.aerp-bp-dash-copy-help:focus-visible,
+.aerp-bp-dash-copy-help.is-bp-tip-open {
+    color:var(--bp-text, var(--cor-texto));
+    background:rgba(48,48,48,0.08);
+}
+
+.aerp-bp-dash-copy-help:focus-visible {
+    box-shadow:0 0 0 2px var(--bp-primary, #303030);
+}
+
+.aerp-bp-dash-copy-help-icon {
+    display:block;
+    pointer-events:none;
+}
+
+/* "?" bubbles (Copy everything and the hints). Where and when they open:
+   front-end/shared/aerp-bp-tip.js; the widest they get comes from the
+   trigger (--bp-tip-w). */
+.aerp-bp-dash-copy-help-tip,
+.aerp-bp-dash-hint-tip {
+    padding:0.625rem 0.75rem;
+    background:var(--cor-menu);
+    color:#fff;
+    border-radius:0.5rem;
+    box-shadow:0 4px 16px rgba(0,0,0,0.18), 0 1px 3px rgba(0,0,0,0.12);
+    font-size:0.75rem;
+    font-weight:400;
+    line-height:1.45;
+}
+
+.aerp-bp-dash-copy-help-title {
+    display:block;
+    font-size:0.8125rem;
+    font-weight:600;
+    margin-bottom:0.1875rem;
+    color:#fff;
+}
+
+.aerp-bp-dash-copy-help-body {
+    display:block;
+    color:rgba(255,255,255,0.85);
+}
+
+/* Generic inline help hint — a small "?" with a dark tooltip, reused next to
+   metric labels and panel headings to explain where a figure comes from. The
+   bubble hangs from the icon's start edge (data-bp-tip="start") or, for the
+   last card in a row, its end edge; aerp-bp-tip.js keeps it on screen. */
+.aerp-bp-dash-hint {
+    --bp-tip-w:324px;
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:16px;
+    height:16px;
+    margin-inline-start:0.25rem;
+    vertical-align:middle;
+    color:var(--bp-text-muted, var(--cor-texto-2));
+    border-radius:50%;
+    cursor:help;
+    transition:color 0.15s ease, background 0.15s ease;
+    outline:none;
+}
+
+.aerp-bp-dash-hint:hover,
+.aerp-bp-dash-hint:focus-visible,
+.aerp-bp-dash-hint.is-bp-tip-open {
+    color:var(--bp-text, var(--cor-texto));
+    background:rgba(48,48,48,0.08);
+}
+
+.aerp-bp-dash-hint:focus-visible {
+    box-shadow:0 0 0 2px var(--bp-primary, #303030);
+}
+
+.aerp-bp-dash-hint-icon {
+    display:block;
+    pointer-events:none;
+}
+
+.aerp-bp-dash-hint-title {
+    display:block;
+    font-size:0.8125rem;
+    font-weight:600;
+    margin-bottom:0.1875rem;
+    color:#fff;
+}
+
+.aerp-bp-dash-hint-body {
+    display:block;
+    color:rgba(255,255,255,0.85);
+}
+
+.aerp-bp-dash-copy-summary:hover:not(:disabled) {
+    background:var(--bp-primary-hover, var(--cor-menu));
+}
+
+.aerp-bp-dash-copy-summary:active:not(:disabled) {
+    transform:translateY(1px);
+}
+
+.aerp-bp-dash-copy-summary:focus-visible {
+    outline:2px solid var(--bp-primary, var(--cor-linha-campo));
+    outline-offset:2px;
+}
+
+.aerp-bp-dash-copy-summary:disabled {
+    cursor:progress;
+    opacity:0.95;
+}
+
+.aerp-bp-dash-copy-icon {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:14px;
+    height:14px;
+    color:rgba(255,255,255,0.95);
+}
+
+.aerp-bp-dash-copy-icon svg {
+    display:block;
+}
+
+.aerp-bp-dash-copy-label {
+    pointer-events:none;
+}
+
+/* Progress bar — sits at the bottom edge, only visible while loading */
+.aerp-bp-dash-copy-progress {
+    position:absolute;
+    left:0;
+    bottom:0;
+    height:2px;
+    width:100%;
+    background:transparent;
+    pointer-events:none;
+}
+
+.aerp-bp-dash-copy-progress > span {
+    display:block;
+    width:0%;
+    height:100%;
+    background:color-mix(in srgb,var(--cor-cartao) 85%,transparent);
+    transition:width 0.25s ease;
+}
+
+/* Loading: swap icon for a spinner */
+.aerp-bp-dash-copy-summary.is-loading .aerp-bp-dash-copy-icon svg {
+    display:none;
+}
+
+.aerp-bp-dash-copy-summary.is-loading .aerp-bp-dash-copy-icon::before {
+    content:'';
+    width:12px;
+    height:12px;
+    border:2px solid rgba(255,255,255,0.35);
+    border-top-color:var(--cor-linha);
+    border-radius:50%;
+    animation:aerp-bp-summary-spin 0.7s linear infinite;
+}
+
+@keyframes aerp-bp-summary-spin {
+    to { transform:rotate(360deg); }
+}
+
+/* Success state — green flash, hides spinner */
+.aerp-bp-dash-copy-summary.is-success {
+    background:var(--bp-success, var(--cor-sucesso-solido));
+    box-shadow:inset 0 -1px 0 rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+
+.aerp-bp-dash-copy-summary.is-success .aerp-bp-dash-copy-icon::before {
+    content:'';
+    width:14px;
+    height:14px;
+    border:0;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='var(--cor-cartao)' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/contain no-repeat;
+    animation:none;
+    border-radius:0;
+}
+
+.aerp-bp-dash-copy-summary.is-success .aerp-bp-dash-copy-icon svg {
+    display:none;
+}
+
+/* Error state */
+.aerp-bp-dash-copy-summary.is-error {
+    background:var(--bp-error, var(--cor-erro-solido));
+    box-shadow:inset 0 -1px 0 rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+.aerp-bp-dash-copy-summary.is-error .aerp-bp-dash-copy-icon::before {
+    content:'!';
+    width:14px;
+    height:14px;
+    color:#fff;
+    font-weight:700;
+    font-size:12px;
+    line-height:14px;
+    text-align:center;
+    border:0;
+    animation:none;
+    border-radius:0;
+}
+
+.aerp-bp-dash-copy-summary.is-error .aerp-bp-dash-copy-icon svg {
+    display:none;
+}
+
+
+/* =========================================================================
+   EXPORT CSV BUTTON  (secondary style — mirrors the design system)
+   ========================================================================= */
+.aerp-bp-dash-export {
+    display:inline-flex;
+    align-items:center;
+    gap:0.4375rem;
+    padding:0.5rem 0.875rem;
+    font-size:0.8125rem;
+    font-weight:550;
+    line-height:1;
+    color:var(--bp-text, var(--cor-texto));
+    background:var(--bp-card, var(--cor-cartao));
+    border:0;
+    border-radius:0.5rem;
+    box-shadow:inset 0 0 0 1px var(--bp-border, #e3e3e3), 0 1px 0 rgba(0,0,0,0.05);
+    cursor:pointer;
+    transition:background 0.15s ease, transform 0.05s ease;
+    white-space:nowrap;
+    -webkit-appearance:none;
+    appearance:none;
+}
+
+.aerp-bp-dash-export:hover:not(:disabled) {
+    background:var(--cor-recuo);
+}
+
+.aerp-bp-dash-export:active:not(:disabled) {
+    transform:translateY(1px);
+}
+
+.aerp-bp-dash-export:focus-visible {
+    outline:2px solid var(--bp-primary, var(--cor-linha-campo));
+    outline-offset:1px;
+}
+
+.aerp-bp-dash-export:disabled {
+    opacity:0.6;
+    cursor:default;
+}
+
+.aerp-bp-dash-export-icon {
+    display:inline-flex;
+    align-items:center;
+    color:var(--bp-text-secondary, var(--cor-texto-2));
+}
+
+/* The ad platforms link beside Export: the same secondary button. Its style
+   used to be printed inline by the ads module, where a margin-left beat the
+   phone rules and pushed it out of line (field test C6). */
+.aerp-bp-dash-ads-cta {
+    display:inline-flex;
+    align-items:center;
+    gap:0.4375rem;
+    padding:0.5rem 0.875rem;
+    font-size:0.8125rem;
+    font-weight:550;
+    line-height:1;
+    color:var(--bp-text, var(--cor-texto));
+    background:var(--bp-card, var(--cor-cartao));
+    border-radius:0.5rem;
+    box-shadow:inset 0 0 0 1px var(--bp-border, #e3e3e3), 0 1px 0 rgba(0,0,0,0.05);
+    text-decoration:none;
+    white-space:nowrap;
+    transition:background-color 0.15s ease;
+}
+
+.aerp-bp-dash-ads-cta:hover,
+.aerp-bp-dash-ads-cta:focus {
+    background:var(--cor-recuo);
+    color:var(--bp-text, var(--cor-texto));
+}
+
+.aerp-bp-dash-ads-cta:focus-visible {
+    outline:2px solid var(--bp-primary, var(--cor-linha-campo));
+    outline-offset:1px;
+    box-shadow:inset 0 0 0 1px var(--bp-border, #e3e3e3);
+}
+
+.aerp-bp-dash-ads-cta-icon {
+    display:inline-flex;
+    color:var(--bp-text-secondary, var(--cor-texto-2));
+}
+
+/* =========================================================================
+   PERIOD SUBTITLE  (which dates / how long the report covers)
+   ========================================================================= */
+.aerp-bp-dash-period {
+    display:flex;
+    align-items:center;
+    gap:0.4375rem;
+    margin:-0.5rem 0 1.25rem;
+    font-size:0.8125rem;
+    font-weight:500;
+    color:var(--bp-text-secondary, var(--cor-texto-2));
+}
+
+.aerp-bp-dash-period-icon {
+    display:inline-flex;
+    align-items:center;
+    color:var(--bp-text-muted, var(--cor-texto-2));
+}
+
+
+/* Stacked dashboard tables (field test B6; aerp-bp-fit-table.css draws the
+   card). Narrower tiles than the default keep two per line in a phone-width
+   widget. The cards keep the ranking order, so the rank column can go. */
+.aerp-bp-dash-table.is-stacked {
+    --bp-fit-tile:7rem;
+}
+
+.aerp-bp-dash-table.is-stacked td.rank {
+    display:none;
+}
+
+/* A stacked row is one card: the hover and focus fill cover the whole row.
+   The table rule above paints each cell (0,3,2), which left grey patches with
+   white gaps between the tiles. */
+.aerp-bp-dash-table.is-stacked tr.aerp-bp-dash-row-link:hover,
+.aerp-bp-dash-table.is-stacked tr.aerp-bp-dash-row-link:focus-visible {
+    background-color:var(--cor-recuo);
+}
+
+.aerp-bp-dash-table.is-stacked tr.aerp-bp-dash-row-link:hover td,
+.aerp-bp-dash-table.is-stacked tr.aerp-bp-dash-row-link:focus-visible td {
+    background-color:transparent;
+}
+
+/* Recent Orders on a phone or in a half-width card: two lines per order, the
+   way Shopify lists orders on a phone (user choice, 2026-09-26). Five orders
+   went from 947px of labelled tiles to about 350px.
+     line 1: #number  date ............................ total
+     line 2: customer · 3 items .......... [source] [status]
+   The labels go (the layout says what each value is). Source keeps the
+   phone rule above that hides it at 600px and below. A wrapping flex row,
+   not a grid: each line shares its width only with its own cells, so a long
+   status name never squeezes the order number. RTL mirrors by itself. */
+#recent-orders-table .aerp-bp-dash-table.is-stacked > tbody > tr:not([hidden]) {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:0;
+    padding:0.75rem 0.25rem;
+}
+
+/* Ends line 1 whatever its width. */
+#recent-orders-table .aerp-bp-dash-table.is-stacked > tbody > tr:not([hidden])::after {
+    content:"";
+    order:3;
+    flex-basis:100%;
+}
+
+#recent-orders-table .aerp-bp-dash-table.is-stacked > tbody > tr > td[data-bp-label]::before {
+    display:none;
+}
+
+/* The number is never cut: with no room the date drops under it, and a
+   number wider than the whole line breaks as a last resort. Line 1 lines up
+   on the first baseline, so a "≈ base currency" line under the total hangs
+   below instead of pushing the number down. */
+#recent-orders-table .aerp-bp-dash-table.is-stacked > tbody > tr > td.aerp-bp-fit-lead {
+    order:1;
+    flex:1 1 0;
+    align-self:baseline;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    column-gap:0.375rem;
+    min-width:0;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    font-weight:600;
+}
+
+#recent-orders-table .aerp-bp-dash-table.is-stacked .aerp-bp-dash-order-date {
+    display:inline;
+    margin:0;
+    white-space:nowrap;
+}
+
+#recent-orders-table .aerp-bp-dash-table.is-stacked > tbody > tr > td.aerp-bp-fit-headline {
+    order:2;
+    flex:none;
+    align-self:baseline;
+    padding-inline-start:0.75rem;
+    text-align:end;
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+}
+
+#recent-orders-table .aerp-bp-dash-table.is-stacked .aerp-bp-dash-order-items {
+    display:none;
+}
+
+/* The name shortens with "…", the item count after it stays whole. The
+   6rem start width keeps the name readable: when it and the badges do not
+   fit, the status moves to a line of its own. (A zero start width would also
+   fit beside the line break above and sit there with no width at all.) */
+#recent-orders-table .aerp-bp-dash-table.is-stacked > tbody > tr > td.aerp-bp-dash-order-who {
+    order:4;
+    flex:1 1 6rem;
+    display:flex;
+    align-items:baseline;
+    min-width:0;
+    margin-top:0.25rem;
+    white-space:nowrap;
+    overflow-wrap:normal;
+    font-size:0.75rem;
+    color:var(--bp-text-secondary);
+}
+
+#recent-orders-table .aerp-bp-dash-table.is-stacked .aerp-bp-dash-order-who-name {
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+#recent-orders-table .aerp-bp-dash-table.is-stacked .aerp-bp-dash-order-who-items {
+    display:inline;
+    flex:none;
+}
+
+#recent-orders-table .aerp-bp-dash-table.is-stacked .aerp-bp-dash-order-who-items::before {
+    content:"\00B7";
+    margin-inline:0.3125rem;
+}
+
+/* A long source name ("Referral: news.example.com") shortens with "…"; the
+   badge's title holds the whole name. */
+#recent-orders-table .aerp-bp-dash-table.is-stacked > tbody > tr > td:nth-child(3) {
+    order:5;
+    flex:0 1 auto;
+    min-width:0;
+    max-width:8rem;
+    margin-top:0.25rem;
+    margin-inline-start:0.5rem;
+}
+
+/* The status gives way last: a very long name shortens with "…". */
+#recent-orders-table .aerp-bp-dash-table.is-stacked > tbody > tr > td:nth-child(4) {
+    order:6;
+    flex:0 1 auto;
+    min-width:0;
+    margin-top:0.25rem;
+    margin-inline-start:0.5rem;
+}
+
+#recent-orders-table .aerp-bp-dash-table.is-stacked .aerp-bp-dash-status,
+#recent-orders-table .aerp-bp-dash-table.is-stacked .aerp-bp-dash-source {
+    display:inline-block;
+    box-sizing:border-box;
+    max-width:100%;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+    vertical-align:middle;
+}

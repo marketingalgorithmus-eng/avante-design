@@ -1,4 +1,5 @@
 servidor/estado.json
+servidor/grupo.json
 *.zip
 .DS_Store
 Thumbs.db

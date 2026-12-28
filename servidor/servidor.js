@@ -11,6 +11,7 @@ const caps=JSON.parse(fs.readFileSync(CAPS,'utf8').replaceAll('__ORIGEM__',ORIGE
 let st;const zero=()=>({next:9000,created:{},patched:{},options:{},docs:{},removed:{},cash:null});
 try{st={...zero(),...JSON.parse(fs.readFileSync(ESTADO,'utf8'))};}catch{st=zero();}
 const save=()=>fs.writeFileSync(ESTADO,JSON.stringify(st));
+const grupo=require('./grupo.js')({arquivo:path.join(__dirname,'grupo.json'),capturas:caps});
 
 // Índice das leituras capturadas.
 const gets=[];
@@ -132,7 +133,7 @@ const faltas=new Set(),VERSOES=require('./versoes.js');
 http.createServer((req,res)=>{
   const host=String(req.headers.host||'');if(!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)){res.writeHead(403);return res.end();}
   const url=new URL(req.url,ORIGEM),imgs=IMGS,send=(c,b,t='application/json; charset=utf-8')=>{res.writeHead(c,{'Content-Type':t,'Cache-Control':'no-store'});res.end(b);};
-  if(url.pathname==='/lab/zerar'&&req.method==='POST'){st=zero();save();return send(200,'{"ok":true}');}
+  if(url.pathname==='/lab/zerar'&&req.method==='POST'){st=zero();save();grupo.zerar();return send(200,'{"ok":true}');}
   if(url.pathname==='/lab/teste.js')return send(200,fs.readFileSync(path.join(__dirname,'teste.js')),TYPES['.js']);
   if(url.pathname==='/lab/comparar')return send(200,fs.readFileSync(path.join(__dirname,'comparar.html')),TYPES['.html']);
   if(url.pathname==='/lab/versoes')return send(200,JSON.stringify(VERSOES.listar()));
@@ -142,7 +143,12 @@ http.createServer((req,res)=>{
     const p=decodeURIComponent(url.pathname.slice(5)).replace(/\/+$/,''),q=Object.fromEntries(url.searchParams);let raw='';
     req.on('data',d=>raw+=d).on('end',()=>{try{
       const im=/^private-assets\/(\d+)\/content$/.exec(p);if(im&&imgs[im[1]])return send(200,fs.readFileSync(path.join(__dirname,imgs[im[1]].file)),imgs[im[1]].type);
-      if(req.method==='GET'){const out=read(p,q);if(out===null){faltas.add('GET '+p+url.search);return send(404,JSON.stringify({code:'lab_sem_captura',message:'Esta parte ainda não foi capturada na cópia ('+p+').'}));}return send(200,JSON.stringify(out));}
+      let corpo;try{corpo=raw?JSON.parse(raw):{};}catch{corpo={};}
+      if(p==='finance/transfers'&&req.method==='GET')return send(200,'{"items":[],"total":0,"page":1,"per_page":20}');
+      const gr=grupo.responder(req.method,p,q,corpo,{ler:read});
+      if(gr?.arquivo){const a=gr.arquivo;if(gr.formato!=='csv')return send(422,JSON.stringify({code:'lab_aviso',message:'O PDF não é gerado na cópia de teste. Use o CSV.'}));return send(200,'\ufeff'+[a.columns,...a.rows.map(l=>l.map((v,i)=>typeof v==='number'?(v/100).toFixed(2).replace('.',','):v))].map(l=>l.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\r\n'),'text/csv; charset=utf-8');}
+      if(gr!==undefined){if(gr===null){faltas.add(req.method+' '+p+url.search);return send(404,JSON.stringify({code:'lab_sem_captura',message:'Esta parte ainda não existe na cópia ('+p+').'}));}return gr.erro?send(422,JSON.stringify({code:'lab_aviso',message:gr.erro})):send(200,JSON.stringify(gr));}
+      if(req.method==='GET'){const out=grupo.ajustar(p,read(p,q));if(out===null){faltas.add('GET '+p+url.search);return send(404,JSON.stringify({code:'lab_sem_captura',message:'Esta parte ainda não foi capturada na cópia ('+p+').'}));}return send(200,JSON.stringify(out));}
       let body;try{body=raw?JSON.parse(raw):{};}catch{body={};}
       if(!caps[req.method+' '+p])faltas.add(req.method+' '+p);
       const r=write(req.method,p,q,body);return r&&r.erro?send(422,JSON.stringify({code:'lab_aviso',message:r.erro})):send(200,JSON.stringify(r));
